@@ -1,159 +1,107 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Medieval Treasure Hunt</title>
+    <title>The Lost Treasure | Medieval Adventure</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <header class="top-header">
-    <h1>⚔ THE LOST TREASURE ⚔</h1>
-    <p>An Ancient Castle Adventure</p>
+    <h1>🏰 THE LOST TREASURE</h1>
+    <p>A Medieval Castle Adventure</p>
 </header>
 
-<section id="setupPanel" class="setup-panel">
-    <h2>Enter the Forgotten Kingdom</h2>
-    <input type="text" id="playerName" placeholder="Enter your name">
-
-    <select id="difficulty">
-        <option value="easy">Easy Adventure</option>
-        <option value="medium">Medium Adventure</option>
-        <option value="hard">Hard Adventure</option>
-    </select>
-    <select id="treasure">
-    <option value="gold">Golden Treasure</option>
-    <option value="diamond">Diamond</option>
-    <option value="crown">Royal Crown</option>
-</select>
-
-    <button id="startBtn">Enter the Castle</button>
-</section>
-
-<section id="gamePanel" class="game-panel" style="display:none">
-
-    <div class="game-info">
-        <span>Explorer: <b id="displayName"></b></span>
-        <span>Attempts: <b id="attempts">0</b></span>
-        <span>Score: <b id="score">100</b></span>
-    </div>
-
-    <p id="instruction">
-        Search the ancient castle and discover the hidden treasure!
-    </p>
-
+<!-- HOME SCREEN -->
+<section id="home" class="screen active">
     <div class="castle-scene">
+        <div class="moon">🌙</div>
 
-        <div class="stone-wall"></div>
-
-        <div class="torch torch-one">🔥</div>
-        <div class="torch torch-two">🔥</div>
-        <div class="torch torch-three">🔥</div>
-
-        <div class="castle-title">THE FORGOTTEN CASTLE</div>
-
-        <!-- Knight explorer -->
-        
-<div class="knight" id="knight">
-    <div class="knight-head">🪖</div>
-    <div class="knight-body">🛡️</div>
-    <div class="knight-torch">🔥</div>
-    <div class="knight-legs">👢</div>
-    <span>Treasure Explorer</span>
-</div>
-
-
-        <div class="castle-rooms">
-
-            <div class="room bedroom">
-                <h3>👑 Royal Bedroom</h3>
-
-                <button class="object location" data-location="bed" id="bed">
-    🛏️ <span>Ancient Bed</span>
-</button>
-
-<button class="object location" data-location="wardrobe" id="wardrobe">
-    🚪 <span>Old Wardrobe</span>
-</button>
-
-<button class="object location" data-location="curtains" id="curtains">
-    🪟 <span>Heavy Curtains</span>
-</button>
-
-<button class="object location" data-location="bookshelf" id="bookshelf">
-    📚 <span>Bookshelf</span>
-</button>
-
-<button class="object location" data-location="drawer" id="drawer">
-    🗄️ <span>Secret Drawer</span>
-</button>
-
-<button class="object location" data-location="table" id="table">
-    🕯️ <span>Wooden Table</span>
-</button>
-
-<button class="object location" data-location="sofa" id="sofa">
-    🪑 <span>Royal Throne</span>
-</button>
-
-<button class="object location" data-location="flowerpot" id="flowerpot">
-    🏺 <span>Ancient Vase</span>
-</button>
-                </button>
+        <div class="castle">
+            <div class="tower">♜</div>
+            <div class="main-castle">
+                <div class="window">✦</div>
+                <div class="window">✦</div>
+                <div class="castle-door">🚪</div>
             </div>
-
-            <div class="room library">
-                <h3>📚 Ancient Library</h3>
-
-                <button class="object" id="bookshelf">📚
-                    <span>Bookshelf</span>
-                </button>
-
-                <button class="object" id="drawer">🗄️
-                    <span>Secret Drawer</span>
-                </button>
-
-                <button class="object" id="table">🕯️
-                    <span>Wooden Table</span>
-                </button>
-            </div>
-
-            <div class="room throne">
-                <h3>🏰 Throne Hall</h3>
-
-                <button class="object" id="sofa">🪑
-                    <span>Royal Throne</span>
-                </button>
-
-                <button class="object" id="flowerpot">🏺
-                    <span>Ancient Vase</span>
-                </button>
-            </div>
-
+            <div class="tower">♜</div>
         </div>
 
-        <div class="castle-floor"></div>
+        <div class="explorer outside">🧙‍♂️</div>
     </div>
 
-    <div class="game-message">
-        <p id="message">The treasure is hidden somewhere inside...</p>
-        <p id="foundTreasure"></p>
+    <div class="welcome">
+        <h2>Enter the Ancient Castle</h2>
+        <p>
+            A mysterious treasure lies hidden inside this ancient castle.
+            Become an explorer, discover secret clues and unlock the
+            legendary treasure.
+        </p>
+        <button onclick="startGame()">⚔ START ADVENTURE</button>
+    </div>
+</section>
+
+<!-- GAME SCREEN -->
+<section id="game" class="screen">
+
+    <div class="game-info">
+        <span>🗝 Clues: <b id="clueCount">0</b></span>
+        <span>⭐ Score: <b id="score">0</b></span>
+        <span>🏰 <b id="roomName">Castle Entrance</b></span>
     </div>
 
-    <button id="hintBtn">Get a Hint</button>
-    <button id="restartBtn">Restart Hunt</button>
+    <div class="room-scene">
+        <h2 id="roomTitle">The Castle Entrance</h2>
+
+        <div class="room-art" id="roomArt">
+            <div class="room-explorer">🧙‍♂️</div>
+        </div>
+
+        <p id="roomDescription">
+            You have entered the ancient castle. Explore the room
+            and search for hidden objects.
+        </p>
+    </div>
+
+    <div class="explore-section">
+        <h3>🔍 Explore and Discover</h3>
+        <div id="objects" class="object-list"></div>
+    </div>
+
+    <div id="message" class="message">
+        Welcome, brave explorer!
+    </div>
+
+    <div class="riddle-box" id="riddleBox" hidden>
+        <h3>📜 A Mysterious Riddle</h3>
+        <p id="riddleQuestion"></p>
+        <input type="text" id="answer" placeholder="Enter your answer">
+        <button onclick="checkAnswer()">Submit Answer</button>
+        <button class="hint-btn" onclick="showHint()">Need a Hint?</button>
+        <p id="hint"></p>
+    </div>
+
+    <button id="nextButton" onclick="nextRoom()" hidden>
+        Enter Next Room ➜
+    </button>
 
 </section>
 
-<section id="resultPanel" style="display:none">
-    <h2>🏆 Adventure Complete!</h2>
-    <p id="resultText"></p>
-    <button id="playAgainBtn">Play Again</button>
+<!-- TREASURE SCREEN -->
+<section id="treasure" class="screen">
+    <div class="treasure-content">
+        <h1>👑 THE TREASURE IS YOURS! 👑</h1>
+        <div class="treasure-chest">💰</div>
+        <h2>Congratulations, Brave Explorer!</h2>
+        <p>You have successfully discovered the lost treasure
+           of the ancient castle.</p>
+        <h3>Your Final Score: <span id="finalScore">0</span></h3>
+        <button onclick="restartGame()">Play Again</button>
+    </div>
 </section>
 
 <script src="script.js"></script>
 </body>
 </html>
-<script src="script.js"></script>
-
