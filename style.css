@@ -1,475 +1,226 @@
 
 * {
-    margin: 0;
-    padding: 0;
     box-sizing: border-box;
 }
 
 body {
+    margin: 0;
     font-family: Georgia, serif;
-    background:
-        radial-gradient(ellipse at top, #42466b, #17172b 75%);
     color: #f5dfb0;
-    min-height: 100vh;
-}
-
-header {
+    background: #160f0b;
     text-align: center;
-    padding: 30px 12px;
 }
 
-.logo {
-    color: #e9bd69;
-    letter-spacing: 5px;
-    font-size: 15px;
-    margin-bottom: 15px;
+.top-header {
+    padding: 20px;
+    background: linear-gradient(#3b2415, #170e09);
+    border-bottom: 3px solid #a77b3d;
 }
 
-header h1 {
-    font-size: 34px;
-    color: #f4d18b;
-    text-shadow: 2px 3px 8px black;
+.top-header h1 {
+    color: #e8bd70;
+    letter-spacing: 4px;
 }
 
-header p {
-    margin-top: 10px;
-    color: #d5c4a5;
-}
-
-main {
-    width: 95%;
-    max-width: 1050px;
-    margin: auto;
-}
-
-.panel {
-    background: #e9d8b6;
-    color: #382719;
+.setup-panel {
+    margin: 40px auto;
     padding: 30px;
-    max-width: 550px;
-    margin: 25px auto;
-    border: 5px solid #947044;
+    max-width: 430px;
+    background: #342116;
+    border: 2px solid #a77b3d;
     border-radius: 12px;
-    box-shadow: 0 10px 35px #0008;
-    text-align: center;
 }
 
-.panel h2 {
-    color: #694323;
-    margin: 12px;
-}
-
-.welcome-icon, .winner {
-    font-size: 65px;
-}
-
-label {
-    display: block;
-    text-align: left;
-    font-weight: bold;
-    margin: 16px 0 7px;
-}
-
-input, select {
-    width: 100%;
+input, select, button {
     padding: 12px;
-    border: 2px solid #ae936b;
-    border-radius: 7px;
-    background: #fffaf0;
+    margin: 8px;
+    border-radius: 6px;
+    border: 1px solid #a77b3d;
     font-size: 15px;
 }
 
 button {
     cursor: pointer;
-    font-family: Georgia, serif;
+    background: #9b692d;
+    color: white;
     font-weight: bold;
-    transition: .2s;
 }
 
 button:hover {
-    transform: translateY(-3px);
+    background: #d39b4e;
+    transform: scale(1.04);
 }
 
-#startBtn, #playAgainBtn {
-    width: 100%;
-    padding: 15px;
-    margin-top: 25px;
-    background: #65391f;
-    color: #ffe2a4;
-    border: 2px solid #b88a49;
-    border-radius: 7px;
-}
-
-/* PLAYER STATS */
-
-.stats {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-    margin: 20px auto;
-}
-
-.stats div {
-    background: #dfc99f;
-    color: #52331e;
-    padding: 13px;
-    border: 2px solid #957044;
-    border-radius: 8px;
-    text-align: center;
-    font-size: 12px;
-}
-
-.stats strong {
-    display: block;
-    font-size: 17px;
-    margin-top: 7px;
-}
-
-.game-heading {
-    text-align: center;
-    margin: 25px 0;
-}
-
-.game-heading h2 {
-    color: #f1ce8b;
-    margin-bottom: 8px;
-}
-
-/* CASTLE */
-
-.castle {
-    max-width: 850px;
-    margin: auto;
-    background: #292334;
-    border: 8px solid #987044;
-    box-shadow: 0 12px 35px #000a;
-    overflow: hidden;
-}
-
-.castle-sky {
-    height: 85px;
-    background: linear-gradient(#11162e, #343a56);
+.game-info {
     display: flex;
     justify-content: space-around;
-    align-items: center;
-    color: #f5d68c;
-    font-size: 22px;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 15px;
+    background: #302016;
+}
+
+.castle-scene {
+    position: relative;
+    max-width: 1100px;
+    min-height: 650px;
+    margin: 20px auto;
+    overflow: hidden;
+    border: 12px solid #493322;
+    border-radius: 12px;
+    background:
+        radial-gradient(ellipse at center, #71543b 0%, #38291f 55%, #17100d 100%);
+}
+
+.stone-wall {
+    position: absolute;
+    inset: 0;
+    opacity: 0.25;
+    background-image:
+        linear-gradient(#17100d 2px, transparent 2px),
+        linear-gradient(90deg, #17100d 2px, transparent 2px);
+    background-size: 75px 45px;
 }
 
 .castle-title {
-    font-size: 15px;
-    letter-spacing: 4px;
-    font-weight: bold;
-}
-
-/* ROOF */
-
-.castle-roof {
-    height: 145px;
-    background: #71382e;
-    clip-path: polygon(50% 0, 100% 100%, 0 100%);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 90px;
-    color: #f5d68c;
-    font-size: 45px;
     position: relative;
+    padding: 20px;
+    color: #f3c875;
+    font-size: 25px;
+    letter-spacing: 3px;
+    text-shadow: 2px 3px 5px black;
 }
 
-.roof-tower {
-    font-size: 34px;
-}
-
-/* BUILDING */
-
-.castle-building {
-    background-color: #8c8174;
-    background-image:
-        repeating-linear-gradient(
-            0deg,
-            transparent 0px,
-            transparent 45px,
-            #554a40 46px,
-            #554a40 49px
-        ),
-        repeating-linear-gradient(
-            90deg,
-            transparent 0px,
-            transparent 95px,
-            #65584b 96px,
-            #65584b 99px
-        );
-
-    border: 8px solid #514239;
-    padding: 12px;
-    display: grid;
-    grid-template-columns: 1fr 1.5fr 1.5fr 1fr;
-    gap: 9px;
-}
-
-/* TOWERS */
-
-.tower {
-    background: #75685c;
-    border: 5px solid #44352b;
-    min-height: 240px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-around;
-    align-items: center;
-    padding: 10px 3px;
-    color: #f8d99c;
-    text-align: center;
-}
-
-.tower h3 {
-    font-size: 11px;
-}
-
-.tower-window {
+.torch {
+    position: absolute;
     font-size: 35px;
+    filter: drop-shadow(0 0 15px orange);
 }
 
-.tower-stone {
+.torch-one {
+    top: 85px;
+    left: 8%;
+}
+
+.torch-two {
+    top: 85px;
+    right: 8%;
+}
+
+.torch-three {
+    top: 310px;
+    left: 48%;
+}
+
+.castle-rooms {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    padding: 25px;
+    padding-top: 90px;
+}
+
+.room {
+    min-height: 310px;
+    padding: 15px;
+    background: linear-gradient(#70513a, #39271c);
+    border: 7px solid #251810;
+    border-radius: 90px 90px 8px 8px;
+    box-shadow: inset 0 0 25px #1a1009, 0 8px 15px #100a06;
+}
+
+.room h3 {
+    color: #f4cf8c;
     font-size: 17px;
 }
 
-/* ROOMS */
-
-.room {
-    min-height: 225px;
-    border: 5px solid #513629;
-    padding: 12px 5px;
+.object {
     display: flex;
-    flex-wrap: wrap;
-    align-content: space-around;
+    flex-direction: column;
+    align-items: center;
     justify-content: center;
-    gap: 12px;
-    box-shadow: inset 0 0 20px #0006;
-}
-
-.room-heading {
     width: 100%;
-    text-align: center;
+    min-height: 62px;
+    margin: 8px 0;
+    background: #24170f;
+    border: 1px solid #c09351;
+    font-size: 25px;
+}
+
+.object span {
     font-size: 12px;
-    color: #ffdf9e;
-    font-weight: bold;
-    letter-spacing: 1px;
+    color: #f5dfb0;
 }
 
-.bedroom {
-    background: linear-gradient(135deg, #713f48, #3e2939);
-}
-
-.library {
-    background: linear-gradient(135deg, #69462c, #30251e);
-}
-
-.throne-room {
-    background: linear-gradient(135deg, #794f36, #35241e);
-    grid-column: 2 / 4;
-    min-height: 180px;
-}
-
-.secret-room {
-    background: linear-gradient(135deg, #44406c, #22243c);
-    grid-column: 1 / 5;
-    min-height: 150px;
-}
-
-/* CLICKABLE OBJECTS */
-
-.location {
-    width: 110px;
-    min-height: 85px;
-    padding: 8px;
-    background: #d7bc8d;
-    color: #372619;
-    border: 3px solid #75502c;
-    border-radius: 5px;
+.knight {
+    position: absolute;
+    z-index: 5;
+    left: 43%;
+    bottom: 15px;
     display: flex;
     flex-direction: column;
-    justify-content: center;
     align-items: center;
-    gap: 7px;
-    font-size: 30px;
-    box-shadow: 0 4px 7px #0006;
-}
-
-.location small {
-    font-size: 11px;
-}
-
-.location:hover:not(:disabled) {
-    background: #ffe0a0;
-    box-shadow: 0 0 15px #f8d47c;
-}
-
-.location.wrong {
-    background: #b95d50;
-    color: white;
-    border-color: #682b25;
-}
-
-.location.correct {
-    background: #a5d48c;
-    border-color: #426e30;
-    color: #24351d;
-}
-
-.location:disabled {
-    opacity: .7;
-    cursor: not-allowed;
-}
-
-/* MAIN GATE */
-
-.castle-door {
-    grid-column: 2 / 4;
-    width: 115px;
-    height: 100px;
-    margin: auto;
-    background: #4a291b;
-    border: 6px solid #2e1b13;
-    border-radius: 60px 60px 0 0;
-    color: #f6d391;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    font-size: 28px;
-}
-
-.castle-door small {
-    font-size: 9px;
-}
-
-/* GROUND */
-
-.castle-ground {
-    background: #383b2d;
-    padding: 15px;
-    font-size: 23px;
-    text-align: center;
-}
-
-/* GAME CONTROLS */
-
-.message {
-    margin: 20px auto;
-    padding: 15px;
-    background: #e9d6af;
-    color: #50351f;
-    border: 2px solid #a27a45;
-    border-radius: 8px;
-    text-align: center;
-    font-weight: bold;
-}
-
-.controls {
-    display: flex;
-    gap: 15px;
-    max-width: 500px;
-    margin: auto;
-}
-
-.controls button {
-    flex: 1;
-    padding: 14px;
-    border-radius: 7px;
-}
-
-.hint-btn {
-    background: #d4a443;
-    color: #352414;
-}
-
-.restart-btn {
-    background: #68432c;
-    color: white;
-}
-
-.result-panel {
-    text-align: center;
-}
-
-#foundTreasure {
-    font-size: 75px;
-    margin: 20px;
-}
-
-#resultText {
-    line-height: 1.7;
-}
-
-footer {
-    text-align: center;
-    padding: 25px;
-    color: #d7bb87;
+    color: #ffe2a1;
     font-size: 13px;
+    text-shadow: 2px 2px 4px black;
 }
 
-[hidden] {
-    display: none !important;
+.knight-head {
+    font-size: 38px;
 }
 
-/* MOBILE */
+.knight-body {
+    font-size: 48px;
+}
 
-@media(max-width: 650px) {
+.knight-torch {
+    position: absolute;
+    top: 20px;
+    left: 65px;
+    font-size: 30px;
+    filter: drop-shadow(0 0 12px orange);
+}
 
-    header h1 {
-        font-size: 25px;
+.castle-floor {
+    position: absolute;
+    bottom: 0;
+    height: 45px;
+    width: 100%;
+    background: repeating-linear-gradient(
+        90deg,
+        #3a271b,
+        #3a271b 55px,
+        #59402c 57px,
+        #59402c 110px
+    );
+    border-top: 5px solid #24170f;
+}
+
+.game-message {
+    padding: 15px;
+    color: #f4d394;
+    font-size: 18px;
+}
+
+@media (max-width: 750px) {
+    .castle-rooms {
+        grid-template-columns: 1fr;
+        padding-top: 40px;
     }
 
-    .castle-roof {
-        height: 90px;
-        gap: 35px;
+    .castle-scene {
+        min-height: 1200px;
     }
 
-    .castle-building {
-        grid-template-columns: 1fr 1fr;
-        padding: 6px;
-        gap: 6px;
+    .knight {
+        left: 40%;
+        bottom: 5px;
     }
 
-    .tower {
-        min-height: 150px;
-    }
-
-    .room {
-        min-height: 165px;
-        padding: 7px 3px;
-        gap: 5px;
-    }
-
-    .room-heading {
-        font-size: 10px;
-    }
-
-    .throne-room {
-        grid-column: 1 / 3;
-    }
-
-    .secret-room {
-        grid-column: 1 / 3;
-    }
-
-    .castle-door {
-        grid-column: 1 / 3;
-    }
-
-    .location {
-        width: 85px;
-        min-height: 72px;
-        font-size: 24px;
-    }
-
-    .location small {
-        font-size: 9px;
-    }
-
-    .controls {
-        flex-direction: column;
+    .torch-three {
+        display: none;
     }
 }
+
