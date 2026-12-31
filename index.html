@@ -23,6 +23,11 @@
         <option value="medium">Medium Adventure</option>
         <option value="hard">Hard Adventure</option>
     </select>
+    <select id="treasure">
+    <option value="gold">Golden Treasure</option>
+    <option value="diamond">Diamond</option>
+    <option value="crown">Royal Crown</option>
+</select>
 
     <button id="startBtn">Enter the Castle</button>
 </section>
@@ -62,16 +67,37 @@
             <div class="room bedroom">
                 <h3>👑 Royal Bedroom</h3>
 
-                <button class="object" id="bed">🛏️
-                    <span>Ancient Bed</span>
-                </button>
+                <button class="object location" data-location="bed" id="bed">
+    🛏️ <span>Ancient Bed</span>
+</button>
 
-                <button class="object" id="wardrobe">🚪
-                    <span>Old Wardrobe</span>
-                </button>
+<button class="object location" data-location="wardrobe" id="wardrobe">
+    🚪 <span>Old Wardrobe</span>
+</button>
 
-                <button class="object" id="curtains">🪟
-                    <span>Heavy Curtains</span>
+<button class="object location" data-location="curtains" id="curtains">
+    🪟 <span>Heavy Curtains</span>
+</button>
+
+<button class="object location" data-location="bookshelf" id="bookshelf">
+    📚 <span>Bookshelf</span>
+</button>
+
+<button class="object location" data-location="drawer" id="drawer">
+    🗄️ <span>Secret Drawer</span>
+</button>
+
+<button class="object location" data-location="table" id="table">
+    🕯️ <span>Wooden Table</span>
+</button>
+
+<button class="object location" data-location="sofa" id="sofa">
+    🪑 <span>Royal Throne</span>
+</button>
+
+<button class="object location" data-location="flowerpot" id="flowerpot">
+    🏺 <span>Ancient Vase</span>
+</button>
                 </button>
             </div>
 
@@ -127,4 +153,5 @@
 <script src="script.js"></script>
 </body>
 </html>
+<script src="script.js"></script>
 
