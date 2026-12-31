@@ -1,1 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Virtual Treasure Hunt</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
 
+<header class="header">
+    <h1>🔐 AI Treasure Hunt</h1>
+    <p>Can you find what the AI has hidden?</p>
+</header>
+
+<main class="container">
+
+    <section class="panel" id="setupPanel">
+        <h2>Welcome, Explorer! 🗺️</h2>
+        <p>Choose your treasure and let the smart hiding engine hide it.</p>
+
+        <label for="playerName">Your Name</label>
+        <input type="text" id="playerName"
+               placeholder="Enter your name">
+
+        <label for="treasure">Choose Your Treasure</label>
+        <select id="treasure">
+            <option value="💎">Diamond 💎</option>
+            <option value="🔑">Golden Key 🔑</option>
+            <option value="🪙">Gold Coin 🪙</option>
+            <option value="💍">Magic Ring 💍</option>
+        </select>
+
+        <label for="difficulty">Choose Difficulty</label>
+        <select id="difficulty">
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+        </select>
+
+        <button id="startBtn">Start Treasure Hunt 🚀</button>
+    </section>
+
+    <section class="game-panel" id="gamePanel" hidden>
+
+        <div class="stats">
+            <div>
+                <span>Explorer</span>
+                <strong id="displayName">Player</strong>
+            </div>
+            <div>
+                <span>Attempts</span>
+                <strong id="attempts">0</strong>
+            </div>
+            <div>
+                <span>Score</span>
+                <strong id="score">0</strong>
+            </div>
+        </div>
+
+        <h2>🏠 Search the Virtual Room</h2>
+        <p id="instruction">
+            The treasure is hidden somewhere. Find it!
+        </p>
+
+        <div class="room">
+
+            <button class="location" data-location="bed">
+                <span>🛏️</span>
+                <small>Bed</small>
+            </button>
+
+            <button class="location" data-location="wardrobe">
+                <span>🚪</span>
+                <small>Wardrobe</small>
+            </button>
+
+            <button class="location" data-location="bookshelf">
+                <span>📚</span>
+                <small>Bookshelf</small>
+            </button>
+
+            <button class="location" data-location="table">
+                <span>🪑</span>
+                <small>Study Table</small>
+            </button>
+
+            <button class="location" data-location="curtains">
+                <span>🪟</span>
+                <small>Curtains</small>
+            </button>
+
+            <button class="location" data-location="flowerpot">
+                <span>🪴</span>
+                <small>Flower Pot</small>
+            </button>
+
+            <button class="location" data-location="sofa">
+                <span>🛋️</span>
+                <small>Sofa</small>
+            </button>
+
+            <button class="location" data-location="drawer">
+                <span>🗄️</span>
+                <small>Drawer</small>
+            </button>
+
+        </div>
+
+        <div class="message" id="message">
+            Choose a place to search!
+        </div>
+
+        <div class="game-buttons">
+            <button id="hintBtn" class="hint-btn">
+                💡 Get Hint
+            </button>
+
+            <button id="restartBtn" class="restart-btn">
+                🔄 New Game
+            </button>
+        </div>
+
+    </section>
+
+    <section class="result-panel" id="resultPanel" hidden>
+        <h2>🎉 Treasure Found!</h2>
+        <div id="foundTreasure"></div>
+        <p id="resultText"></p>
+        <button id="playAgainBtn">Play Again</button>
+    </section>
+
+</main>
+
+<footer>
+    <p>AI Virtual Treasure Hunt | AIML Mini Project</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
