@@ -1,524 +1,201 @@
 
-// ==========================================
-// AI MEDIEVAL CASTLE TREASURE HUNT
-// ==========================================
-
-// GAME VARIABLES
-
-let playerName = "";
-let difficulty = "easy";
-let treasure = "gold";
-
-let attempts = 0;
-let score = 100;
-
-let hiddenLocation = "";
-let gameOver = false;
-let explorerMoving = false;
-
-let searchedLocations = [];
-let locationHistory = {};
-
-
-// ALL CASTLE SEARCH LOCATIONS
-
-const locations = [
-    "bed",
-    "wardrobe",
-    "curtains",
-    "bookshelf",
-    "drawer",
-    "table",
-    "sofa",
-    "flowerpot"
+const rooms = [
+    {
+        name: "Castle Entrance",
+        title: "The Forgotten Entrance",
+        description: "The heavy gates close behind you. Dust fills the air. Search the entrance for the first secret clue.",
+        objects: [
+            { name: "🕯 Ancient Candle", clue: "A candle reveals a secret symbol on the castle wall." },
+            { name: "🛡 Royal Shield", clue: "Behind the shield, you discover a golden key." },
+            { name: "📜 Old Scroll", clue: "The scroll mentions a mysterious book in the library." }
+        ],
+        question: "I have pages but I am not a tree. I hold stories but I cannot speak. What am I?",
+        answer: ["book", "a book"],
+        hint: "You can read me.",
+        solved: false
+    },
+    {
+        name: "Ancient Library",
+        title: "The King's Ancient Library",
+        description: "You enter a dusty library filled with ancient books and mysterious objects. Something is hidden here.",
+        objects: [
+            { name: "📚 Old Books", clue: "One book contains a map of a secret dungeon." },
+            { name: "🗝 Silver Key", clue: "The silver key has a strange symbol engraved on it." },
+            { name: "🪞 Magic Mirror", clue: "The mirror reveals a hidden message: Seek the darkness below." }
+        ],
+        question: "I shine in the darkness but I am not the sun. I help travellers find their way. What am I?",
+        answer: ["torch", "a torch", "lantern", "a lantern"],
+        hint: "Explorers often carry me in dark places.",
+        solved: false
+    },
+    {
+        name: "Secret Dungeon",
+        title: "The Mysterious Dungeon",
+        description: "You descend into a dark dungeon. The walls hide the final secret of the ancient king.",
+        objects: [
+            { name: "⛓ Iron Chains", clue: "The chains hide a small golden emblem." },
+            { name: "💀 Stone Statue", clue: "The statue points towards a hidden treasure door." },
+            { name: "🧰 Wooden Chest", clue: "Inside the chest is a note: The treasure is close!" }
+        ],
+        question: "I have a lock but I am not a door. I protect precious things. What am I?",
+        answer: ["chest", "a chest", "treasure chest", "a treasure chest"],
+        hint: "The king used me to protect his gold.",
+        solved: false
+    }
 ];
 
+let currentRoom = 0;
+let score = 0;
+let clues = 0;
+let foundObjects = [];
+let roomUnlocked = false;
 
-// LOCATION DIFFICULTY
-
-const locationDifficulty = {
-    bed: "easy",
-    wardrobe: "medium",
-    curtains: "easy",
-    bookshelf: "medium",
-    drawer: "hard",
-    table: "easy",
-    sofa: "medium",
-    flowerpot: "hard"
-};
-
-
-// PAGE ELEMENTS
-
-const setupPanel = document.getElementById("setupPanel");
-const gamePanel = document.getElementById("gamePanel");
-const resultPanel = document.getElementById("resultPanel");
-
-const startBtn = document.getElementById("startBtn");
-const hintBtn = document.getElementById("hintBtn");
-const restartBtn = document.getElementById("restartBtn");
-const playAgainBtn = document.getElementById("playAgainBtn");
-
-
-// ==========================================
-// START GAME
-// ==========================================
-
-startBtn.addEventListener("click", function () {
-
-    playerName = document.getElementById("playerName").value.trim();
-
-    if (playerName === "") {
-        alert("Please enter your name!");
-        return;
-    }
-
-    difficulty = document.getElementById("difficulty").value;
-
-    treasure = document.getElementById("treasure").value;
-
-    attempts = 0;
-    score = 100;
-    searchedLocations = [];
-    gameOver = false;
-    explorerMoving = false;
-
-    document.getElementById("displayName").textContent = playerName;
-
-    setupPanel.style.display = "none";
-    gamePanel.style.display = "block";
-    resultPanel.style.display = "none";
-
-    document.getElementById("instruction").textContent =
-        "Welcome " + playerName +
-        "! Explore the castle and discover the hidden treasure.";
-
-    document.getElementById("message").textContent =
-        "Your adventure begins! Choose an object to search.";
-
-    document.getElementById("foundTreasure").textContent = "";
-
-    resetExplorer();
-
-    hideTreasure();
-    enableObjects();
-    updateScore();
-
-});
-
-
-// ==========================================
-// AI-INSPIRED TREASURE HIDING
-// ==========================================
-
-function hideTreasure() {
-
-    let possibleLocations = locations.filter(location =>
-        !searchedLocations.includes(location)
-    );
-
-    if (possibleLocations.length === 0) {
-        possibleLocations = [...locations];
-    }
-
-    // EASY MODE
-
-    if (difficulty === "easy") {
-
-        const easyLocations = possibleLocations.filter(
-            location => locationDifficulty[location] === "easy"
-        );
-
-        if (easyLocations.length > 0) {
-            possibleLocations = easyLocations;
-        }
-    }
-
-    // MEDIUM MODE
-
-    else if (difficulty === "medium") {
-
-        const mediumLocations = possibleLocations.filter(
-            location => locationDifficulty[location] !== "hard"
-        );
-
-        if (mediumLocations.length > 0) {
-            possibleLocations = mediumLocations;
-        }
-    }
-
-    // ADAPTIVE WEIGHTED RANDOM SELECTION
-
-    const weights = possibleLocations.map(location => {
-
-        const history = locationHistory[location] || 0;
-
-        return 1 / (history + 1);
-
+function showScreen(id) {
+    document.querySelectorAll(".screen").forEach(screen => {
+        screen.classList.remove("active");
     });
 
-    const totalWeight = weights.reduce((a, b) => a + b, 0);
-
-    let randomValue = Math.random() * totalWeight;
-
-    hiddenLocation = possibleLocations[0];
-
-    for (let i = 0; i < possibleLocations.length; i++) {
-
-        randomValue -= weights[i];
-
-        if (randomValue <= 0) {
-            hiddenLocation = possibleLocations[i];
-            break;
-        }
-    }
-
-    locationHistory[hiddenLocation] =
-        (locationHistory[hiddenLocation] || 0) + 1;
-
+    document.getElementById(id).classList.add("active");
 }
 
+function startGame() {
+    currentRoom = 0;
+    score = 0;
+    clues = 0;
+    rooms.forEach(room => room.solved = false);
 
-// ==========================================
-// EXPLORER MOVEMENT
-// ==========================================
-
-function resetExplorer() {
-
-    const explorer = document.getElementById("knight");
-
-    if (!explorer) return;
-
-    explorer.style.left = "40px";
-    explorer.style.top = "420px";
-
-    explorer.classList.remove("walking");
-
+    showScreen("game");
+    loadRoom();
 }
 
+function loadRoom() {
+    const room = rooms[currentRoom];
 
-function moveExplorerTo(location) {
+    foundObjects = [];
+    roomUnlocked = false;
 
-    const explorer = document.getElementById("knight");
-    const castle = document.querySelector(".castle-scene");
-    const target = document.getElementById(location);
+    document.getElementById("roomName").textContent = room.name;
+    document.getElementById("roomTitle").textContent = room.title;
+    document.getElementById("roomDescription").textContent = room.description;
 
-    if (!explorer || !castle || !target) return;
-
-    const castleRect = castle.getBoundingClientRect();
-    const targetRect = target.getBoundingClientRect();
-
-    const newLeft =
-        targetRect.left - castleRect.left +
-        targetRect.width / 2 -
-        explorer.offsetWidth / 2;
-
-    const newTop =
-        targetRect.top - castleRect.top +
-        targetRect.height / 2 -
-        explorer.offsetHeight / 2;
-
-    const maxLeft = castle.clientWidth - explorer.offsetWidth;
-    const maxTop = castle.clientHeight - explorer.offsetHeight;
-
-    explorer.style.left =
-        Math.max(0, Math.min(newLeft, maxLeft)) + "px";
-
-    explorer.style.top =
-        Math.max(0, Math.min(newTop, maxTop)) + "px";
-
-    explorer.classList.add("walking");
-
-    setTimeout(function () {
-        explorer.classList.remove("walking");
-    }, 850);
-
-}
-
-
-// ==========================================
-// CONNECT CASTLE OBJECTS
-// ==========================================
-
-locations.forEach(function (location) {
-
-    const object = document.getElementById(location);
-
-    if (object) {
-
-        object.addEventListener("click", function () {
-
-            searchObject(location);
-
-        });
-
-    }
-
-});
-
-
-// ==========================================
-// SEARCH OBJECT
-// ==========================================
-
-function searchObject(location) {
-
-    if (gameOver || explorerMoving) return;
-
-    if (searchedLocations.includes(location)) {
-
-        document.getElementById("message").textContent =
-            "You have already searched this object!";
-
-        return;
-    }
-
-    explorerMoving = true;
-
-    document.getElementById("message").textContent =
-        "🏰 The explorer is walking towards the " + location + "...";
-
-    moveExplorerTo(location);
-
-    setTimeout(function () {
-
-        explorerMoving = false;
-
-        if (gameOver) return;
-
-        attempts++;
-
-        searchedLocations.push(location);
-
-        // TREASURE FOUND
-
-        if (location === hiddenLocation) {
-
-            gameOver = true;
-
-            document.getElementById("message").textContent =
-                "🎉 Congratulations! The explorer discovered the treasure!";
-
-            document.getElementById("foundTreasure").textContent =
-                "🏆 You found: " + getTreasureName();
-
-            document.getElementById("instruction").textContent =
-                "Well done, " + playerName +
-                "! You completed the castle adventure.";
-
-            updateScore();
-            disableObjects();
-            showResult();
-
-        }
-
-        // TREASURE NOT FOUND
-
-        else {
-
-            score = Math.max(0, score - 10);
-
-            document.getElementById("message").textContent =
-                "🔍 Nothing here! The explorer continues searching.";
-
-            document.getElementById("foundTreasure").textContent = "";
-
-            updateScore();
-
-            if (searchedLocations.length === locations.length) {
-
-                gameOver = true;
-
-                document.getElementById("message").textContent =
-                    "The explorer searched the entire castle!";
-
-                disableObjects();
-                showResult();
-
-            }
-        }
-
-    }, 850);
-
-}
-
-
-// ==========================================
-// TREASURE NAME
-// ==========================================
-
-function getTreasureName() {
-
-    const treasureNames = {
-        gold: "Golden Treasure",
-        diamond: "Diamond",
-        crown: "Royal Crown"
-    };
-
-    return treasureNames[treasure] || "Golden Treasure";
-
-}
-
-
-// ==========================================
-// UPDATE SCORE
-// ==========================================
-
-function updateScore() {
-
-    document.getElementById("attempts").textContent = attempts;
-
+    document.getElementById("clueCount").textContent = clues;
     document.getElementById("score").textContent = score;
 
-}
-
-
-// ==========================================
-// HINT SYSTEM
-// ==========================================
-
-hintBtn.addEventListener("click", function () {
-
-    if (gameOver || !hiddenLocation) return;
+    document.getElementById("riddleBox").hidden = true;
+    document.getElementById("nextButton").hidden = true;
+    document.getElementById("answer").value = "";
+    document.getElementById("hint").textContent = "";
 
     document.getElementById("message").textContent =
-        "🔍 Hint: " + getHint();
+        "Explore carefully! Click the hidden objects to discover clues.";
 
-});
+    const objectArea = document.getElementById("objects");
+    objectArea.innerHTML = "";
 
+    room.objects.forEach((object, index) => {
+        const button = document.createElement("button");
 
-function getHint() {
+        button.className = "object";
+        button.textContent = object.name;
 
-    const hiddenDifficulty = locationDifficulty[hiddenLocation];
+        button.onclick = () => discoverObject(index);
 
-    if (difficulty === "easy") {
-
-        return "The treasure is hidden in an easy-to-find place.";
-
-    }
-
-    if (difficulty === "medium") {
-
-        if (hiddenDifficulty === "easy") {
-            return "Look in a simple place inside the castle.";
-        }
-
-        return "Search carefully. The hiding place is not very obvious.";
-
-    }
-
-    if (hiddenDifficulty === "hard") {
-
-        return "The treasure is hidden in a secret or unusual place.";
-
-    }
-
-    return "Look carefully at the castle furniture and decorations.";
-
-}
-
-
-// ==========================================
-// ENABLE OBJECTS
-// ==========================================
-
-function enableObjects() {
-
-    locations.forEach(function (location) {
-
-        const object = document.getElementById(location);
-
-        if (object) {
-            object.disabled = false;
-        }
-
+        objectArea.appendChild(button);
     });
-
 }
 
+function discoverObject(index) {
+    if (foundObjects.includes(index)) return;
 
-// ==========================================
-// DISABLE OBJECTS
-// ==========================================
+    const room = rooms[currentRoom];
+    const object = room.objects[index];
 
-function disableObjects() {
+    foundObjects.push(index);
+    clues++;
+    score += 10;
 
-    locations.forEach(function (location) {
-
-        const object = document.getElementById(location);
-
-        if (object) {
-            object.disabled = true;
-        }
-
-    });
-
-}
-
-
-// ==========================================
-// RESULT SCREEN
-// ==========================================
-
-function showResult() {
-
-    gamePanel.style.display = "block";
-
-    resultPanel.style.display = "block";
-
-    document.getElementById("resultText").textContent =
-        playerName +
-        ", your final score is " + score +
-        " and you made " + attempts + " attempts.";
-
-}
-
-
-// ==========================================
-// RESTART HUNT
-// ==========================================
-
-restartBtn.addEventListener("click", function () {
-
-    attempts = 0;
-    score = 100;
-
-    searchedLocations = [];
-
-    gameOver = false;
-    explorerMoving = false;
-
-    resultPanel.style.display = "none";
+    document.getElementById("clueCount").textContent = clues;
+    document.getElementById("score").textContent = score;
 
     document.getElementById("message").textContent =
-        "A new treasure has been hidden. Start searching!";
+        "✨ You discovered: " + object.clue;
 
-    document.getElementById("foundTreasure").textContent = "";
+    const buttons = document.querySelectorAll(".object");
+    buttons[index].disabled = true;
+    buttons[index].textContent = "✓ " + object.name;
 
-    document.getElementById("instruction").textContent =
-        "Search the ancient castle and discover the hidden treasure!";
+    if (foundObjects.length === room.objects.length) {
+        document.getElementById("message").textContent =
+            "Excellent! You discovered all the objects. Now solve the ancient riddle!";
 
-    resetExplorer();
+        document.getElementById("riddleQuestion").textContent =
+            room.question;
 
-    hideTreasure();
-    enableObjects();
-    updateScore();
+        document.getElementById("riddleBox").hidden = false;
+    }
+}
 
-});
+function checkAnswer() {
+    const userAnswer = document.getElementById("answer")
+        .value.trim().toLowerCase();
 
+    if (!userAnswer) {
+        document.getElementById("message").textContent =
+            "Please enter your answer, brave explorer!";
+        return;
+    }
 
-// ==========================================
-// PLAY AGAIN
-// ==========================================
+    const room = rooms[currentRoom];
 
-playAgainBtn.addEventListener("click", function () {
+    if (room.answer.includes(userAnswer)) {
+        score += 50;
+        room.solved = true;
+        roomUnlocked = true;
 
-    resultPanel.style.display = "none";
+        document.getElementById("score").textContent = score;
 
-    gamePanel.style.display = "none";
+        document.getElementById("message").textContent =
+            "🎉 Correct! You solved the ancient riddle. The next passage is unlocked!";
 
-    setupPanel.style.display = "block";
+        document.getElementById("riddleBox").hidden = true;
 
-    document.getElementById("playerName").value = "";
+        document.getElementById("nextButton").hidden = false;
 
-});
+        if (currentRoom === rooms.length - 1) {
+            document.getElementById("nextButton").textContent =
+                "🏆 Discover the Treasure";
+        } else {
+            document.getElementById("nextButton").textContent =
+                "Enter Next Room ➜";
+        }
+
+    } else {
+        document.getElementById("message").textContent =
+            "❌ That is not the correct answer. Think carefully and try again!";
+    }
+}
+
+function showHint() {
+    document.getElementById("hint").textContent =
+        "💡 Hint: " + rooms[currentRoom].hint;
+}
+
+function nextRoom() {
+    if (!roomUnlocked) return;
+
+    if (currentRoom < rooms.length - 1) {
+        currentRoom++;
+        loadRoom();
+    } else {
+        finishGame();
+    }
+}
+
+function finishGame() {
+    document.getElementById("finalScore").textContent = score;
+    showScreen("treasure");
+}
+
+function restartGame() {
+    startGame();
+}
