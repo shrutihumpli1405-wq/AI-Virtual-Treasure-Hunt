@@ -1,4 +1,3 @@
-
 // ======================================
 // AI MEDIEVAL CASTLE TREASURE HUNT
 // ======================================
@@ -200,70 +199,124 @@ locations.forEach(location => {
 // ======================================
 
 function searchObject(location) {
+    
+let explorerMoving = false;
 
-    if (gameOver) return;
+// Move explorer towards the selected object
+function moveExplorerTo(location) {
+
+    const explorer = document.getElementById("knight");
+    const castle = document.querySelector(".castle-scene");
+    const target = document.getElementById(location);
+
+    if (!explorer || !castle || !target) return;
+
+    const castleRect = castle.getBoundingClientRect();
+    const targetRect = target.getBoundingClientRect();
+
+    const newLeft =
+        targetRect.left - castleRect.left +
+        targetRect.width / 2 - explorer.offsetWidth / 2;
+
+    const newTop =
+        targetRect.top - castleRect.top +
+        targetRect.height / 2 - explorer.offsetHeight / 2;
+
+    explorer.style.left = Math.max(
+        0,
+        Math.min(newLeft, castle.clientWidth - explorer.offsetWidth)
+    ) + "px";
+
+    explorer.style.top = Math.max(
+        0,
+        Math.min(newTop, castle.clientHeight - explorer.offsetHeight)
+    ) + "px";
+
+    explorer.classList.add("walking");
+
+    setTimeout(() => {
+        explorer.classList.remove("walking");
+    }, 850);
+}
+
+
+// Search selected object
+function searchObject(location) {
+
+    if (gameOver || explorerMoving) return;
 
     if (searchedLocations.includes(location)) {
-
         document.getElementById("message").textContent =
             "You have already searched this object! Try another one.";
-
         return;
-
     }
 
-    attempts++;
+    explorerMoving = true;
 
-    searchedLocations.push(location);
+    document.getElementById("message").textContent =
+        "🏰 The explorer is walking towards " + location + "...";
 
-    if (location === hiddenLocation) {
+    moveExplorerTo(location);
 
-        gameOver = true;
+    setTimeout(() => {
 
-        document.getElementById("message").textContent =
-            "🎉 Congratulations! You discovered the hidden treasure!";
+        explorerMoving = false;
 
-        document.getElementById("foundTreasure").textContent =
-            "🏆 You found: " + getTreasureName();
+        if (gameOver) return;
 
-        document.getElementById("instruction").textContent =
-            "Well done, " + playerName + "! You completed the castle adventure.";
+        attempts++;
+        searchedLocations.push(location);
 
-        updateScore();
-
-        disableObjects();
-
-        showResult();
-
-    }
-
-    else {
-
-        score = Math.max(0, score - 10);
-
-        document.getElementById("message").textContent =
-            "❌ No treasure here! Keep exploring the ancient castle.";
-
-        document.getElementById("foundTreasure").textContent = "";
-
-        updateScore();
-
-        if (searchedLocations.length === locations.length) {
+        if (location === hiddenLocation) {
 
             gameOver = true;
 
             document.getElementById("message").textContent =
-                "You searched every location! The treasure escaped your discovery.";
+                "🎉 The explorer found the hidden treasure!";
 
+            document.getElementById("foundTreasure").textContent =
+                "🏆 You discovered: " + getTreasureName();
+
+            document.getElementById("instruction").textContent =
+                "Congratulations, " + playerName +
+                "! Your adventure is complete.";
+
+            updateScore();
             disableObjects();
-
             showResult();
 
+        } else {
+
+            score = Math.max(0, score - 10);
+
+            document.getElementById("message").textContent =
+                "🔍 The explorer searched this place, but found nothing!";
+
+            document.getElementById("foundTreasure").textContent = "";
+
+            updateScore();
+
+            if (searchedLocations.length === locations.length) {
+
+                gameOver = true;
+
+                document.getElementById("message").textContent =
+                    "The explorer searched the entire castle!";
+
+                disableObjects();
+                showResult();
+            }
         }
 
-    }
-
+    }, 850);
 }
+
+
+    
+
+        
+
+        
 
 // ======================================
 // TREASURE NAME
