@@ -1,21 +1,27 @@
-// ======================================
-// AI MEDIEVAL CASTLE TREASURE HUNT
-// ======================================
 
-// Game variables
+// ==========================================
+// AI MEDIEVAL CASTLE TREASURE HUNT
+// ==========================================
+
+// GAME VARIABLES
+
 let playerName = "";
 let difficulty = "easy";
 let treasure = "gold";
 
 let attempts = 0;
 let score = 100;
+
 let hiddenLocation = "";
 let gameOver = false;
+let explorerMoving = false;
 
 let searchedLocations = [];
 let locationHistory = {};
 
-// All searchable castle locations
+
+// ALL CASTLE SEARCH LOCATIONS
+
 const locations = [
     "bed",
     "wardrobe",
@@ -27,7 +33,9 @@ const locations = [
     "flowerpot"
 ];
 
-// Location difficulty levels
+
+// LOCATION DIFFICULTY
+
 const locationDifficulty = {
     bed: "easy",
     wardrobe: "medium",
@@ -39,9 +47,8 @@ const locationDifficulty = {
     flowerpot: "hard"
 };
 
-// ======================================
+
 // PAGE ELEMENTS
-// ======================================
 
 const setupPanel = document.getElementById("setupPanel");
 const gamePanel = document.getElementById("gamePanel");
@@ -52,84 +59,82 @@ const hintBtn = document.getElementById("hintBtn");
 const restartBtn = document.getElementById("restartBtn");
 const playAgainBtn = document.getElementById("playAgainBtn");
 
-// ======================================
+
+// ==========================================
 // START GAME
-// ======================================
+// ==========================================
 
 startBtn.addEventListener("click", function () {
 
     playerName = document.getElementById("playerName").value.trim();
 
-    difficulty = document.getElementById("difficulty").value;
-
-    const nameField = document.getElementById("displayName");
-
     if (playerName === "") {
-        alert("Please enter your name before entering the castle!");
+        alert("Please enter your name!");
         return;
     }
 
-    treasure = document.getElementById("treasure")
-        ? document.getElementById("treasure").value
-        : "gold";
+    difficulty = document.getElementById("difficulty").value;
+
+    treasure = document.getElementById("treasure").value;
 
     attempts = 0;
     score = 100;
     searchedLocations = [];
     gameOver = false;
+    explorerMoving = false;
 
-    nameField.textContent = playerName;
+    document.getElementById("displayName").textContent = playerName;
 
     setupPanel.style.display = "none";
     gamePanel.style.display = "block";
     resultPanel.style.display = "none";
 
-    updateScore();
-
     document.getElementById("instruction").textContent =
         "Welcome " + playerName +
-        "! Explore the ancient castle and find the hidden treasure.";
+        "! Explore the castle and discover the hidden treasure.";
 
     document.getElementById("message").textContent =
-        "The knight has entered the castle. Search carefully!";
+        "Your adventure begins! Choose an object to search.";
 
     document.getElementById("foundTreasure").textContent = "";
 
-    hideTreasure();
+    resetExplorer();
 
+    hideTreasure();
     enableObjects();
+    updateScore();
 
 });
 
-// ======================================
+
+// ==========================================
 // AI-INSPIRED TREASURE HIDING
-// ======================================
+// ==========================================
 
 function hideTreasure() {
 
-    let possibleLocations = locations.filter(location => {
-
-        return !searchedLocations.includes(location);
-
-    });
+    let possibleLocations = locations.filter(location =>
+        !searchedLocations.includes(location)
+    );
 
     if (possibleLocations.length === 0) {
-        searchedLocations = [];
         possibleLocations = [...locations];
     }
 
-    // Difficulty-based location selection
+    // EASY MODE
+
     if (difficulty === "easy") {
 
         const easyLocations = possibleLocations.filter(
             location => locationDifficulty[location] === "easy"
         );
 
-        possibleLocations = easyLocations.length > 0
-            ? easyLocations
-            : possibleLocations;
-
+        if (easyLocations.length > 0) {
+            possibleLocations = easyLocations;
+        }
     }
+
+    // MEDIUM MODE
 
     else if (difficulty === "medium") {
 
@@ -137,13 +142,13 @@ function hideTreasure() {
             location => locationDifficulty[location] !== "hard"
         );
 
-        possibleLocations = mediumLocations.length > 0
-            ? mediumLocations
-            : possibleLocations;
-
+        if (mediumLocations.length > 0) {
+            possibleLocations = mediumLocations;
+        }
     }
 
-    // Give preference to locations searched less often
+    // ADAPTIVE WEIGHTED RANDOM SELECTION
+
     const weights = possibleLocations.map(location => {
 
         const history = locationHistory[location] || 0;
@@ -166,7 +171,6 @@ function hideTreasure() {
             hiddenLocation = possibleLocations[i];
             break;
         }
-
     }
 
     locationHistory[hiddenLocation] =
@@ -174,11 +178,69 @@ function hideTreasure() {
 
 }
 
-// ======================================
-// CLICKABLE CASTLE OBJECTS
-// ======================================
 
-locations.forEach(location => {
+// ==========================================
+// EXPLORER MOVEMENT
+// ==========================================
+
+function resetExplorer() {
+
+    const explorer = document.getElementById("knight");
+
+    if (!explorer) return;
+
+    explorer.style.left = "40px";
+    explorer.style.top = "420px";
+
+    explorer.classList.remove("walking");
+
+}
+
+
+function moveExplorerTo(location) {
+
+    const explorer = document.getElementById("knight");
+    const castle = document.querySelector(".castle-scene");
+    const target = document.getElementById(location);
+
+    if (!explorer || !castle || !target) return;
+
+    const castleRect = castle.getBoundingClientRect();
+    const targetRect = target.getBoundingClientRect();
+
+    const newLeft =
+        targetRect.left - castleRect.left +
+        targetRect.width / 2 -
+        explorer.offsetWidth / 2;
+
+    const newTop =
+        targetRect.top - castleRect.top +
+        targetRect.height / 2 -
+        explorer.offsetHeight / 2;
+
+    const maxLeft = castle.clientWidth - explorer.offsetWidth;
+    const maxTop = castle.clientHeight - explorer.offsetHeight;
+
+    explorer.style.left =
+        Math.max(0, Math.min(newLeft, maxLeft)) + "px";
+
+    explorer.style.top =
+        Math.max(0, Math.min(newTop, maxTop)) + "px";
+
+    explorer.classList.add("walking");
+
+    setTimeout(function () {
+        explorer.classList.remove("walking");
+    }, 850);
+
+}
+
+
+// ==========================================
+// CONNECT CASTLE OBJECTS
+// ==========================================
+
+locations.forEach(function (location) {
 
     const object = document.getElementById(location);
 
@@ -194,103 +256,70 @@ locations.forEach(location => {
 
 });
 
-// ======================================
+
+// ==========================================
 // SEARCH OBJECT
-// ======================================
+// ==========================================
 
-function searchObject(location) {
-    
-let explorerMoving = false;
-
-// Move explorer towards the selected object
-function moveExplorerTo(location) {
-
-    const explorer = document.getElementById("knight");
-    const castle = document.querySelector(".castle-scene");
-    const target = document.getElementById(location);
-
-    if (!explorer || !castle || !target) return;
-
-    const castleRect = castle.getBoundingClientRect();
-    const targetRect = target.getBoundingClientRect();
-
-    const newLeft =
-        targetRect.left - castleRect.left +
-        targetRect.width / 2 - explorer.offsetWidth / 2;
-
-    const newTop =
-        targetRect.top - castleRect.top +
-        targetRect.height / 2 - explorer.offsetHeight / 2;
-
-    explorer.style.left = Math.max(
-        0,
-        Math.min(newLeft, castle.clientWidth - explorer.offsetWidth)
-    ) + "px";
-
-    explorer.style.top = Math.max(
-        0,
-        Math.min(newTop, castle.clientHeight - explorer.offsetHeight)
-    ) + "px";
-
-    explorer.classList.add("walking");
-
-    setTimeout(() => {
-        explorer.classList.remove("walking");
-    }, 850);
-}
-
-
-// Search selected object
 function searchObject(location) {
 
     if (gameOver || explorerMoving) return;
 
     if (searchedLocations.includes(location)) {
+
         document.getElementById("message").textContent =
-            "You have already searched this object! Try another one.";
+            "You have already searched this object!";
+
         return;
     }
 
     explorerMoving = true;
 
     document.getElementById("message").textContent =
-        "🏰 The explorer is walking towards " + location + "...";
+        "🏰 The explorer is walking towards the " + location + "...";
 
     moveExplorerTo(location);
 
-    setTimeout(() => {
+    setTimeout(function () {
 
         explorerMoving = false;
 
         if (gameOver) return;
 
         attempts++;
+
         searchedLocations.push(location);
+
+        // TREASURE FOUND
 
         if (location === hiddenLocation) {
 
             gameOver = true;
 
             document.getElementById("message").textContent =
-                "🎉 The explorer found the hidden treasure!";
+                "🎉 Congratulations! The explorer discovered the treasure!";
 
             document.getElementById("foundTreasure").textContent =
-                "🏆 You discovered: " + getTreasureName();
+                "🏆 You found: " + getTreasureName();
 
             document.getElementById("instruction").textContent =
-                "Congratulations, " + playerName +
-                "! Your adventure is complete.";
+                "Well done, " + playerName +
+                "! You completed the castle adventure.";
 
             updateScore();
             disableObjects();
             showResult();
 
-        } else {
+        }
+
+        // TREASURE NOT FOUND
+
+        else {
 
             score = Math.max(0, score - 10);
 
             document.getElementById("message").textContent =
-                "🔍 The explorer searched this place, but found nothing!";
+                "🔍 Nothing here! The explorer continues searching.";
 
             document.getElementById("foundTreasure").textContent = "";
 
@@ -305,22 +334,18 @@ function searchObject(location) {
 
                 disableObjects();
                 showResult();
+
             }
         }
 
     }, 850);
+
 }
 
 
-    
-
-        
-
-        
-
-// ======================================
+// ==========================================
 // TREASURE NAME
-// ======================================
+// ==========================================
 
 function getTreasureName() {
 
@@ -334,9 +359,10 @@ function getTreasureName() {
 
 }
 
-// ======================================
+
+// ==========================================
 // UPDATE SCORE
-// ======================================
+// ==========================================
 
 function updateScore() {
 
@@ -346,20 +372,20 @@ function updateScore() {
 
 }
 
-// ======================================
+
+// ==========================================
 // HINT SYSTEM
-// ======================================
+// ==========================================
 
 hintBtn.addEventListener("click", function () {
 
-    if (gameOver) return;
-
-    const hint = getHint();
+    if (gameOver || !hiddenLocation) return;
 
     document.getElementById("message").textContent =
-        "🔍 Hint: " + hint;
+        "🔍 Hint: " + getHint();
 
 });
+
 
 function getHint() {
 
@@ -382,48 +408,62 @@ function getHint() {
     }
 
     if (hiddenDifficulty === "hard") {
+
         return "The treasure is hidden in a secret or unusual place.";
+
     }
 
     return "Look carefully at the castle furniture and decorations.";
 
 }
 
-// ======================================
-// ENABLE AND DISABLE OBJECTS
-// ======================================
 
-function disableObjects() {
-
-    locations.forEach(location => {
-
-        const object = document.getElementById(location);
-
-        if (object) object.disabled = true;
-
-    });
-
-}
+// ==========================================
+// ENABLE OBJECTS
+// ==========================================
 
 function enableObjects() {
 
-    locations.forEach(location => {
+    locations.forEach(function (location) {
 
         const object = document.getElementById(location);
 
-        if (object) object.disabled = false;
+        if (object) {
+            object.disabled = false;
+        }
 
     });
 
 }
 
-// ======================================
-// RESULT PANEL
-// ======================================
+
+// ==========================================
+// DISABLE OBJECTS
+// ==========================================
+
+function disableObjects() {
+
+    locations.forEach(function (location) {
+
+        const object = document.getElementById(location);
+
+        if (object) {
+            object.disabled = true;
+        }
+
+    });
+
+}
+
+
+// ==========================================
+// RESULT SCREEN
+// ==========================================
 
 function showResult() {
 
     gamePanel.style.display = "block";
+
     resultPanel.style.display = "block";
 
     document.getElementById("resultText").textContent =
@@ -433,16 +473,20 @@ function showResult() {
 
 }
 
-// ======================================
-// RESTART GAME
-// ======================================
+
+// ==========================================
+// RESTART HUNT
+// ==========================================
 
 restartBtn.addEventListener("click", function () {
 
     attempts = 0;
     score = 100;
+
     searchedLocations = [];
+
     gameOver = false;
+    explorerMoving = false;
 
     resultPanel.style.display = "none";
 
@@ -454,17 +498,18 @@ restartBtn.addEventListener("click", function () {
     document.getElementById("instruction").textContent =
         "Search the ancient castle and discover the hidden treasure!";
 
-    updateScore();
+    resetExplorer();
 
     hideTreasure();
-
     enableObjects();
+    updateScore();
 
 });
 
-// ======================================
+
+// ==========================================
 // PLAY AGAIN
-// ======================================
+// ==========================================
 
 playAgainBtn.addEventListener("click", function () {
 
