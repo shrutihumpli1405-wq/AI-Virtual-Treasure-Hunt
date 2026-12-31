@@ -1,1 +1,273 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
 
+body {
+    font-family: 'Trebuchet MS', Arial, sans-serif;
+    background: linear-gradient(135deg, #1c2541, #3a506b, #5bc0be);
+    min-height: 100vh;
+    color: #263238;
+}
+
+.header {
+    text-align: center;
+    padding: 30px 15px;
+    color: white;
+}
+
+.header h1 {
+    font-size: 35px;
+    margin-bottom: 10px;
+}
+
+.header p {
+    font-size: 16px;
+}
+
+.container {
+    width: 90%;
+    max-width: 850px;
+    margin: auto;
+    padding-bottom: 30px;
+}
+
+.panel,
+.game-panel,
+.result-panel {
+    background: #ffffff;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    margin-bottom: 25px;
+}
+
+.panel h2,
+.game-panel h2,
+.result-panel h2 {
+    text-align: center;
+    margin-bottom: 15px;
+    color: #243b55;
+}
+
+.panel p {
+    text-align: center;
+    margin-bottom: 25px;
+    color: #666;
+}
+
+label {
+    display: block;
+    margin: 15px 0 7px;
+    font-weight: bold;
+}
+
+input,
+select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #ccc;
+    border-radius: 9px;
+    font-size: 15px;
+    background: white;
+}
+
+button {
+    border: none;
+    border-radius: 10px;
+    padding: 13px 18px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    opacity: 0.9;
+}
+
+#startBtn {
+    display: block;
+    width: 100%;
+    margin-top: 25px;
+    background: #5b4bdb;
+    color: white;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.stats div {
+    background: #e9f3ff;
+    padding: 15px 5px;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.stats span,
+.stats strong {
+    display: block;
+}
+
+.stats span {
+    font-size: 13px;
+    color: #555;
+    margin-bottom: 6px;
+}
+
+.stats strong {
+    font-size: 19px;
+    color: #344b9a;
+}
+
+#instruction {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #666;
+}
+
+.room {
+    background: linear-gradient(145deg, #f8e4c4, #e9c89b);
+    border: 8px solid #986b45;
+    border-radius: 15px;
+    padding: 20px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+}
+
+.location {
+    min-height: 115px;
+    background: #fff9ed;
+    color: #493b2e;
+    border: 2px solid #d1a879;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+}
+
+.location span {
+    font-size: 36px;
+}
+
+.location small {
+    font-size: 13px;
+}
+
+.location:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+
+.location.wrong {
+    background: #ffdede;
+    border-color: #e75c5c;
+}
+
+.location.correct {
+    background: #d8ffe1;
+    border-color: #32a852;
+    opacity: 1;
+}
+
+.message {
+    margin-top: 20px;
+    padding: 15px;
+    background: #edf2ff;
+    border-radius: 10px;
+    text-align: center;
+    font-weight: bold;
+    color: #3d4385;
+}
+
+.game-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.game-buttons button {
+    flex: 1;
+}
+
+.hint-btn {
+    background: #f5bd45;
+    color: #333;
+}
+
+.restart-btn {
+    background: #4d79cc;
+    color: white;
+}
+
+.result-panel {
+    text-align: center;
+}
+
+#foundTreasure {
+    font-size: 75px;
+    margin: 20px;
+}
+
+#resultText {
+    margin-bottom: 20px;
+    line-height: 1.7;
+}
+
+#playAgainBtn {
+    background: #5b4bdb;
+    color: white;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: white;
+    font-size: 14px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 600px) {
+    .header h1 {
+        font-size: 27px;
+    }
+
+    .container {
+        width: 95%;
+    }
+
+    .panel,
+    .game-panel,
+    .result-panel {
+        padding: 18px;
+    }
+
+    .room {
+        grid-template-columns: repeat(2, 1fr);
+        padding: 12px;
+        gap: 10px;
+    }
+
+    .location {
+        min-height: 100px;
+    }
+
+    .stats {
+        gap: 6px;
+    }
+
+    .game-buttons {
+        flex-direction: column;
+    }
+}
