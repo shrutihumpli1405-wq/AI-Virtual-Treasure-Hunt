@@ -1,813 +1,475 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI Mystery House 3D</title>
 
-<script type="importmap">
-{
- "imports":{
-  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
- }
-}
-</script>
-
-<style>
-*{box-sizing:border-box}
-body{
- margin:0;overflow:hidden;
- font-family:Arial,sans-serif;
- background:#17212b;color:white
-}
-canvas{display:block}
-#menu,#win{
- position:fixed;inset:0;z-index:10;
- display:flex;align-items:center;justify-content:center;
- background:linear-gradient(135deg,#172b3a,#304b59);
- padding:20px
-}
-.card{
- width:450px;max-width:100%;
- background:#fff;color:#263238;
- padding:28px;border-radius:20px;
- box-shadow:0 15px 50px #0006;
- text-align:center
-}
-.card h1{color:#98652f}
-.card p{line-height:1.6}
-input,select,button{
- width:100%;padding:13px;margin-top:12px;
- border-radius:8px;border:1px solid #ccc;
- font-size:15px
-}
-button{
- background:#a66c31;color:white;
- border:0;font-weight:bold;cursor:pointer
-}
-button:hover{background:#78471d}
-#hud{
- position:fixed;top:15px;left:15px;
- background:#101820dc;padding:15px;
- border-radius:12px;z-index:3;
- line-height:1.8;display:none
-}
-#message{
- position:fixed;bottom:70px;left:50%;
- transform:translateX(-50%);
- background:#101820dd;padding:14px 20px;
- border-radius:10px;display:none;z-index:4;
- text-align:center;max-width:90%
-}
-#controls{
- position:fixed;bottom:10px;left:50%;
- transform:translateX(-50%);
- background:#101820dc;padding:12px;
- border-radius:10px;display:none;
- z-index:3;text-align:center;
- font-size:12px;line-height:1.7;
- width:max-content;max-width:95%
-}
-#crosshair{
- position:fixed;top:50%;left:50%;
- transform:translate(-50%,-50%);
- z-index:3;pointer-events:none;font-size:22px;
- display:none
-}
-#win{display:none;background:#000c}
-#win .card{background:#fff5df}
-#win h1{font-size:30px}
-.small{font-size:12px;color:#666}
-</style>
-</head>
-
-<body>
-
-<div id="menu">
- <div class="card">
-  <h1>🏡 AI MYSTERY HOUSE</h1>
-  <p>Explore a beautiful house, move furniture and discover hidden treasures!</p>
-
-  <input id="playerName" placeholder="Enter player name">
-
-  <select id="characterChoice">
-   <option value="male">Male Explorer</option>
-   <option value="female">Female Explorer</option>
-  </select>
-
-  <label>Choose your treasure</label>
-  <select id="treasureChoice">
-   <option value="diamond">💎 Diamond</option>
-   <option value="emerald">🟢 Emerald</option>
-   <option value="ruby">🔴 Ruby</option>
-   <option value="sapphire">🔵 Sapphire</option>
-   <option value="gold">🪙 Gold Treasure</option>
-   <option value="chest">🎁 Mystery Chest</option>
-  </select>
-
-  <label>Difficulty</label>
-  <select id="difficulty">
-   <option value="easy">Easy</option>
-   <option value="medium">Medium</option>
-   <option value="hard">Hard</option>
-  </select>
-
-  <button id="start">ENTER THE HOUSE</button>
-  <p class="small">Third-person 3D exploration adventure</p>
- </div>
-</div>
-
-<div id="hud">
- <b>🏡 MYSTERY HOUSE</b><br>
- Player: <span id="hudName">Explorer</span><br>
- Room: <span id="roomName">Living Room</span><br>
- Treasure: <span id="treasureName">Diamond</span><br>
- Objects moved: <span id="moveCount">0</span><br>
- Status: <span id="status">Searching</span>
-</div>
-
-<div id="crosshair">+</div>
-<div id="message">Welcome!</div>
-
-<div id="controls">
- W / S: Move forward / backward |
- A / D: Turn left / right<br>
- Mouse: Look around | E: Pick up / Drop |
- ESC: Release mouse<br>
- Explore all four rooms and find the treasure!
-</div>
-
-<div id="win">
- <div class="card">
-  <h1>🏆 TREASURE DISCOVERED!</h1>
-  <div id="winTreasure" style="font-size:65px">💎</div>
-  <h2>Congratulations!</h2>
-  <p id="winText"></p>
-  <button onclick="location.reload()">PLAY AGAIN</button>
- </div>
-</div>
-
-<script type="module">
-import * as THREE from "three";
-
-// ====================================
-// 1. THREE.JS SCENE
-// ====================================
-
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x9bb9c7);
-scene.fog = new THREE.Fog(0x9bb9c7,35,65);
-
-const camera = new THREE.PerspectiveCamera(
- 65,innerWidth/innerHeight,0.1,100
-);
-
-const renderer = new THREE.WebGLRenderer({
- antialias:true
-});
-
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.15;
-
-document.body.appendChild(renderer.domElement);
-
-// ====================================
-// 2. LIGHTING
-// ====================================
-
-scene.add(new THREE.HemisphereLight(
- 0xfff3dc,0x566477,2
-));
-
-const sunlight=new THREE.DirectionalLight(
- 0xffedcf,3
-);
-sunlight.position.set(-8,14,10);
-sunlight.castShadow=true;
-sunlight.shadow.mapSize.set(2048,2048);
-scene.add(sunlight);
-
-// ====================================
-// 3. MATERIALS
-// ====================================
-
-function mat(color,roughness=.8,metalness=0){
- return new THREE.MeshStandardMaterial({
-  color,roughness,metalness
- });
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
-const wall=mat(0xf0e7d8);
-const floor=mat(0x986a42);
-const darkWood=mat(0x53351f);
-const wood=mat(0x95623c);
-const cream=mat(0xf5ead8);
-const glass=new THREE.MeshPhysicalMaterial({
- color:0x9bc9df,transparent:true,
- opacity:.35,roughness:.1
-});
-const black=mat(0x24252b);
-const fabric=mat(0x536c82);
-const green=mat(0x456b4e);
-const gold=mat(0xd6a62e,.25,.8);
-
-const furniture=[];
-
-// ====================================
-// 4. BUILDING HELPERS
-// ====================================
-
-function cube(name,x,y,z,w,h,d,material,movable=false){
- const obj=new THREE.Mesh(
-  new THREE.BoxGeometry(w,h,d),material
- );
- obj.name=name;
- obj.position.set(x,y,z);
- obj.castShadow=true;
- obj.receiveShadow=true;
- scene.add(obj);
- if(movable) furniture.push(obj);
- return obj;
+body {
+    font-family: Georgia, serif;
+    background:
+        radial-gradient(ellipse at top, #42466b, #17172b 75%);
+    color: #f5dfb0;
+    min-height: 100vh;
 }
 
-function cylinder(x,y,z,r,h,material){
- const obj=new THREE.Mesh(
-  new THREE.CylinderGeometry(r,r,h,20),material
- );
- obj.position.set(x,y,z);
- obj.castShadow=true;
- scene.add(obj);
- return obj;
+header {
+    text-align: center;
+    padding: 30px 12px;
 }
 
-// ====================================
-// 5. MODERN HOUSE STRUCTURE
-// ====================================
-
-// Wooden floor
-cube("Floor",0,-.15,0,24,.3,24,floor);
-
-// Outer walls
-cube("North wall",0,1.5,-12,24,3,.3,wall);
-cube("South wall",0,1.5,12,24,3,.3,wall);
-cube("West wall",-12,1.5,0,.3,3,24,wall);
-cube("East wall",12,1.5,0,.3,3,24,wall);
-
-// Four room partitions with door openings
-cube("Partition",0,1.5,-9, .2,3,6,wall);
-cube("Partition",0,1.5,-2, .2,3,7,wall);
-cube("Partition",0,1.5,9, .2,3,6,wall);
-cube("Partition",0,1.5,2, .2,3,7,wall);
-
-cube("Partition",-9,1.5,0,6,3,.2,wall);
-cube("Partition",-2,1.5,0,7,3,.2,wall);
-cube("Partition",9,1.5,0,6,3,.2,wall);
-cube("Partition",2,1.5,0,7,3,.2,wall);
-
-// Ceiling border and decorative ceiling
-cube("Ceiling",0,3.1,0,24,.2,24,cream);
-
-// Windows
-function windowAt(x,y,z,w,h){
- cube("Window frame",x,y,z,w+.2,h+.2,.15,darkWood);
- cube("Window glass",x,y,z+.1,w,h,.04,glass);
- cube("Window divider",x,y,z+.13,.07,h,.08,cream);
- cube("Window divider",x,y,z+.13,w,.07,.08,cream);
+.logo {
+    color: #e9bd69;
+    letter-spacing: 5px;
+    font-size: 15px;
+    margin-bottom: 15px;
 }
 
-windowAt(-6,1.9,-11.8,3,1.5);
-windowAt(7,1.9,-11.8,3,1.5);
-windowAt(-11.8,1.9,7,1.5,1.5);
-windowAt(11.8,1.9,7,1.5,1.5);
-
-// ====================================
-// 6. DECORATION
-// ====================================
-
-// Room rugs
-cube("Living rug",-6,.025,-6,6,.06,4,mat(0x9d5545));
-cube("Bedroom rug",6,.025,-6,5,.06,4,mat(0x587a91));
-cube("Kitchen rug",-6,.025,6,5,.06,3,mat(0xb3a477));
-cube("Study rug",6,.025,6,5,.06,4,mat(0x667a57));
-
-// Ceiling lamps
-function lamp(x,z){
- cylinder(x,2.95,z,.35,.12,gold);
- const light=new THREE.PointLight(0xffdb9d,20,9);
- light.position.set(x,2.6,z);
- scene.add(light);
-}
-lamp(-6,-6);
-lamp(6,-6);
-lamp(-6,6);
-lamp(6,6);
-
-// Room signs
-function sign(text,x,z){
- const canvas=document.createElement("canvas");
- canvas.width=512;canvas.height=128;
- const ctx=canvas.getContext("2d");
- ctx.fillStyle="#473326";
- ctx.fillRect(0,0,512,128);
- ctx.fillStyle="#ffffff";
- ctx.font="bold 42px Arial";
- ctx.textAlign="center";
- ctx.fillText(text,256,82);
-
- const texture=new THREE.CanvasTexture(canvas);
- const mesh=new THREE.Mesh(
-  new THREE.PlaneGeometry(3.5,.85),
-  new THREE.MeshBasicMaterial({map:texture})
- );
- mesh.position.set(x,2.6,z);
- scene.add(mesh);
+header h1 {
+    font-size: 34px;
+    color: #f4d18b;
+    text-shadow: 2px 3px 8px black;
 }
 
-sign("LIVING ROOM",-6,-11.7);
-sign("BEDROOM",6,-11.7);
-sign("KITCHEN",-6,11.7);
-sign("STUDY ROOM",6,11.7);
-
-// ====================================
-// 7. LIVING ROOM FURNITURE
-// ====================================
-
-cube("Sofa base",-8,.5,-6,4,1,1.5,fabric);
-cube("Sofa back",-8,1.1,-6.7,4,1.1,.35,fabric);
-cube("Sofa arm",-10,1,-6,.35,.8,1.5,cream);
-cube("Sofa arm",-6,1,-6,.35,.8,1.5,cream);
-
-cube("Cushion",-8,1.35,-6,.9,.35,.7,green,true);
-cube("Coffee table",-5,.55,-5,2.8,.15,1.5,darkWood);
-cube("Coffee table legs",-6,.25,-5.5,.15,.5,.15,wood);
-cube("TV cabinet",-9,.45,-10,3,.9,.8,wood);
-cube("Television",-9,1.3,-10,.1,1.1,2,black);
-cube("Remote control",-5,1,-5,.3,.08,.15,black,true);
-
-// ====================================
-// 8. BEDROOM FURNITURE
-// ====================================
-
-cube("Bed frame",7,.35,-7,4,.6,3,darkWood);
-cube("Mattress",7,.8,-7,3.9,.35,2.9,cream);
-cube("Pillow",7,1.05,-8,1.2,.3,.7,cream,true);
-cube("Blanket",7,1.03,-6,3.8,.12,1.2,mat(0x547eaa));
-
-cube("Wardrobe",10,1.5,-10,1.5,3,1.3,wood);
-cube("Wardrobe door",9.2,1.5,-9.3,.1,2.8,.05,darkWood);
-cube("Bedside table",4,.55,-9,1.2,1.1,1,wood,true);
-cube("Bedside lamp",4,1.25,-9,.3,.3,.3,gold);
-
-// ====================================
-// 9. KITCHEN FURNITURE
-// ====================================
-
-cube("Kitchen counter",-8,.7,7,4,1.4,1.1,cream);
-cube("Kitchen top",-8,1.45,7,4.2,.12,1.2,black);
-cube("Refrigerator",-10,1.5,10,1.5,3,1.4,cream);
-cube("Fridge handle",-9.2,1.5,10,.08,1,.1,gold);
-cube("Dining table",-5,.65,8,3,1.3,2,wood);
-cube("Dining chair",-5,.5,10,.8,1,.8,darkWood,true);
-cube("Food container",-7,1.6,7,.6,.6,.6,green,true);
-cube("Upper cabinet",-8,2.3,9,3,1,.6,wood);
-
-// ====================================
-// 10. STUDY ROOM FURNITURE
-// ====================================
-
-cube("Study desk",7,.7,7,3,1.4,1.5,darkWood);
-cube("Bookshelf",10,1.5,10,1.3,3,3,wood);
-cube("Book",6,1.5,7,.8,.3,.5,green,true);
-cube("Study chair",7,.5,9,1,1,.9,fabric,true);
-cube("Drawer",4,.7,10,1.5,1.4,1,wood,true);
-
-// Bookshelf shelves
-for(let y=.6;y<3;y+=.7){
- cube("Shelf",10,y,10,1.35,.1,3,darkWood);
+header p {
+    margin-top: 10px;
+    color: #d5c4a5;
 }
 
-// ====================================
-// 11. PLAYER CHARACTER
-// ====================================
-
-const player=new THREE.Group();
-scene.add(player);
-
-// Materials for character
-const skin=mat(0xc58e69);
-const shirt=mat(0x284e82);
-const trousers=mat(0x252b39);
-const shoes=mat(0x211b18);
-
-// Body
-const torso=cylinder(0,1.25,0,.28,.75,shirt);
-torso.position.y=1.25;
-player.add(torso);
-
-// Head
-const head=new THREE.Mesh(
- new THREE.SphereGeometry(.23,24,24),skin
-);
-head.position.y=1.85;
-player.add(head);
-
-// Hair
-const hair=new THREE.Mesh(
- new THREE.SphereGeometry(.24,20,16),
- mat(0x30221b)
-);
-hair.position.set(0,2,0);
-hair.scale.set(1,.55,1);
-player.add(hair);
-
-// Arms
-function limb(x,y,z,length,r,material){
- const mesh=new THREE.Mesh(
-  new THREE.CylinderGeometry(r,r,length,12),material
- );
- mesh.position.set(x,y,z);
- player.add(mesh);
- return mesh;
+main {
+    width: 95%;
+    max-width: 1050px;
+    margin: auto;
 }
 
-const arm1=limb(-.37,1.3,0,.7,.09,skin);
-const arm2=limb(.37,1.3,0,.7,.09,skin);
-
-// Legs
-const leg1=limb(-.14,.55,0,.85,.12,trousers);
-const leg2=limb(.14,.55,0,.85,.12,trousers);
-
-// Shoes
-const shoe1=cube("Player shoe",-.14,.12,.12,.25,.2,.4,shoes);
-const shoe2=cube("Player shoe",.14,.12,.12,.25,.2,.4,shoes);
-player.add(shoe1,shoe2);
-
-// Start position
-player.position.set(-6,0,8);
-
-// ====================================
-// 12. TREASURE SELECTION
-// ====================================
-
-const treasures={
- diamond:{emoji:"💎",color:0x4eeaff},
- emerald:{emoji:"🟢",color:0x10b95d},
- ruby:{emoji:"🔴",color:0xe52438},
- sapphire:{emoji:"🔵",color:0x236aff},
- gold:{emoji:"🪙",color:0xffc52b},
- chest:{emoji:"🎁",color:0xe9a22c}
-};
-
-let selectedTreasure="diamond";
-let treasureObject;
-let targetObject;
-let gameStarted=false;
-let held=null;
-let moves=0;
-let found=false;
-let playerName="Explorer";
-
-function createTreasure(){
-
- const settings=treasures[selectedTreasure];
-
- if(selectedTreasure==="chest"){
-  treasureObject=cube(
-   "Hidden Treasure",0,.5,0,.8,.6,.7,
-   mat(settings.color,.35,.5)
-  );
- }else if(selectedTreasure==="gold"){
-  treasureObject=new THREE.Mesh(
-   new THREE.TorusGeometry(.4,.13,12,32),
-   mat(settings.color,.2,.9)
-  );
-  scene.add(treasureObject);
- }else{
-  treasureObject=new THREE.Mesh(
-   new THREE.OctahedronGeometry(.45),
-   new THREE.MeshPhysicalMaterial({
-    color:settings.color,
-    metalness:.3,
-    roughness:.1,
-    transmission:.2
-   })
-  );
-  scene.add(treasureObject);
- }
-
- treasureObject.visible=false;
+.panel {
+    background: #e9d8b6;
+    color: #382719;
+    padding: 30px;
+    max-width: 550px;
+    margin: 25px auto;
+    border: 5px solid #947044;
+    border-radius: 12px;
+    box-shadow: 0 10px 35px #0008;
+    text-align: center;
 }
 
-// ====================================
-// 13. SMART HIDING
-// ====================================
-
-function hideTreasure(){
-
- const groups={
-  easy:["Cushion","Pillow","Food container"],
-  medium:["Bedside table","Dining chair","Book"],
-  hard:["Remote control","Drawer","Study chair"]
- };
-
- const difficulty=document.getElementById("difficulty").value;
- const options=groups[difficulty];
-
- const name=options[
-  Math.floor(Math.random()*options.length)
- ];
-
- targetObject=furniture.find(o=>o.name===name);
-
- if(!targetObject) targetObject=furniture[0];
-
- treasureObject.position.set(
-  targetObject.position.x,
-  .65,
-  targetObject.position.z
- );
-
- treasureObject.visible=false;
+.panel h2 {
+    color: #694323;
+    margin: 12px;
 }
 
-// ====================================
-// 14. CAMERA AND PLAYER CONTROLS
-// ====================================
-
-let yaw=0;
-let pitch=.2;
-const keys={};
-
-document.addEventListener("keydown",e=>{
- keys[e.key.toLowerCase()]=true;
-
- if(e.key.toLowerCase()==="e" && gameStarted){
-  interact();
- }
-});
-
-document.addEventListener("keyup",e=>{
- keys[e.key.toLowerCase()]=false;
-});
-
-document.addEventListener("mousemove",e=>{
- if(document.pointerLockElement!==renderer.domElement)return;
-
- yaw-=e.movementX*.0025;
- pitch-=e.movementY*.002;
-
- pitch=THREE.MathUtils.clamp(pitch,-.35,.65);
-});
-
-// ====================================
-// 15. PICK UP AND MOVE OBJECTS
-// ====================================
-
-const raycaster=new THREE.Raycaster();
-let heldOriginalParent=null;
-
-function interact(){
-
- if(held){
-
-  scene.add(held);
-
-  held.position.copy(player.position);
-  held.position.x+=Math.sin(yaw)*1.5;
-  held.position.z+=Math.cos(yaw)*1.5;
-  held.position.y=.55;
-
-  held=null;
-  moves++;
-
-  document.getElementById("moveCount").textContent=moves;
-  showMessage("Object placed!");
-
-  return;
- }
-
- raycaster.setFromCamera(new THREE.Vector2(0,0),camera);
-
- const hits=raycaster.intersectObjects(furniture,false);
-
- if(hits.length && hits[0].distance<4){
-
-  held=hits[0].object;
-
-  if(held===targetObject){
-   treasureObject.visible=true;
-   treasureObject.position.copy(held.position);
-   treasureObject.position.y=.75;
-  }
-
-  scene.remove(held);
-  player.add(held);
-  held.position.set(.65,1.2,-1);
-  held.rotation.set(0,0,0);
-
-  moves++;
-  document.getElementById("moveCount").textContent=moves;
-
-  showMessage("You moved "+held.name+"!");
-
- }else{
-  showMessage("Look at furniture and press E.");
- }
+.welcome-icon, .winner {
+    font-size: 65px;
 }
 
-// ====================================
-// 16. TREASURE DISCOVERY
-// ====================================
-
-function checkTreasure(){
-
- if(!treasureObject.visible || found)return;
-
- const distance=player.position.distanceTo(
-  treasureObject.position
- );
-
- if(distance<2){
-
-  found=true;
-  gameStarted=false;
-
-  document.getElementById("winTreasure").textContent=
-   treasures[selectedTreasure].emoji;
-
-  document.getElementById("winText").textContent=
-   "Congratulations "+playerName+
-   "! You discovered the "+selectedTreasure+
-   " after moving "+moves+" objects!";
-
-  document.getElementById("status").textContent="Found!";
-
-  document.exitPointerLock();
-
-  document.getElementById("win").style.display="flex";
- }
+label {
+    display: block;
+    text-align: left;
+    font-weight: bold;
+    margin: 16px 0 7px;
 }
 
-// ====================================
-// 17. ROOM IDENTIFICATION
-// ====================================
-
-function updateRoom(){
-
- const x=player.position.x;
- const z=player.position.z;
-
- let room="Living Room";
-
- if(x>0 && z<0)room="Bedroom";
- if(x<0 && z>0)room="Kitchen";
- if(x>0 && z>0)room="Study Room";
-
- document.getElementById("roomName").textContent=room;
+input, select {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #ae936b;
+    border-radius: 7px;
+    background: #fffaf0;
+    font-size: 15px;
 }
 
-// ====================================
-// 18. CAMERA FOLLOW
-// ====================================
-
-function updateCamera(){
-
- const offset=new THREE.Vector3(
-  Math.sin(yaw)*6,
-  3.3+pitch*2,
-  Math.cos(yaw)*6
- );
-
- const desired=player.position.clone().add(offset);
-
- camera.position.lerp(desired,.12);
-
- const look=player.position.clone();
- look.y+=1.3;
-
- camera.lookAt(look);
-
+button {
+    cursor: pointer;
+    font-family: Georgia, serif;
+    font-weight: bold;
+    transition: .2s;
 }
 
-// ====================================
-// 19. START GAME
-// ====================================
-
-document.getElementById("start").onclick=()=>{
-
- playerName=document.getElementById("playerName").value.trim();
-
- if(!playerName){
-  alert("Enter your player name!");
-  return;
- }
-
- selectedTreasure=document.getElementById("treasureChoice").value;
-
- document.getElementById("menu").style.display="none";
- document.getElementById("hud").style.display="block";
- document.getElementById("controls").style.display="block";
- document.getElementById("crosshair").style.display="block";
-
- document.getElementById("hudName").textContent=playerName;
- document.getElementById("treasureName").textContent=selectedTreasure;
-
- createTreasure();
- hideTreasure();
-
- gameStarted=true;
-
- renderer.domElement.requestPointerLock();
-
- showMessage("Explore the house. Find your hidden treasure!");
-};
-
-// ====================================
-// 20. GAME LOOP
-// ====================================
-
-const clock=new THREE.Clock();
-
-function animate(){
-
- requestAnimationFrame(animate);
-
- const dt=Math.min(clock.getDelta(),.05);
-
- if(gameStarted && document.pointerLockElement===renderer.domElement){
-
-  let forward=0;
-  let turn=0;
-
-  if(keys["w"])forward=1;
-  if(keys["s"])forward=-1;
-  if(keys["a"])turn=1;
-  if(keys["d"])turn=-1;
-
-  player.rotation.y=yaw;
-
-  // Player movement
-  const direction=new THREE.Vector3(
-   Math.sin(yaw),0,Math.cos(yaw)
-  );
-
-  player.position.addScaledVector(
-   direction,forward*3*dt
-  );
-
-  yaw+=turn*2*dt;
-
-  player.position.x=THREE.MathUtils.clamp(
-   player.position.x,-10.8,10.8
-  );
-
-  player.position.z=THREE.MathUtils.clamp(
-   player.position.z,-10.8,10.8
-  );
-
-  // Keep player grounded
-  player.position.y=0;
-
-  updateRoom();
-  updateCamera();
-  checkTreasure();
- }
-
- renderer.render(scene,camera);
+button:hover {
+    transform: translateY(-3px);
 }
 
-animate();
-
-// ====================================
-// 21. MESSAGE
-// ====================================
-
-function showMessage(text){
-
- const box=document.getElementById("message");
- box.textContent=text;
- box.style.display="block";
-
- setTimeout(()=>box.style.display="none",2200);
+#startBtn, #playAgainBtn {
+    width: 100%;
+    padding: 15px;
+    margin-top: 25px;
+    background: #65391f;
+    color: #ffe2a4;
+    border: 2px solid #b88a49;
+    border-radius: 7px;
 }
 
-// ====================================
-// 22. RESIZE
-// ====================================
+/* PLAYER STATS */
 
-window.addEventListener("resize",()=>{
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 20px auto;
+}
 
- camera.aspect=innerWidth/innerHeight;
- camera.updateProjectionMatrix();
+.stats div {
+    background: #dfc99f;
+    color: #52331e;
+    padding: 13px;
+    border: 2px solid #957044;
+    border-radius: 8px;
+    text-align: center;
+    font-size: 12px;
+}
 
- renderer.setSize(innerWidth,innerHeight);
-});
+.stats strong {
+    display: block;
+    font-size: 17px;
+    margin-top: 7px;
+}
 
-</script>
-</body>
-</html>
+.game-heading {
+    text-align: center;
+    margin: 25px 0;
+}
+
+.game-heading h2 {
+    color: #f1ce8b;
+    margin-bottom: 8px;
+}
+
+/* CASTLE */
+
+.castle {
+    max-width: 850px;
+    margin: auto;
+    background: #292334;
+    border: 8px solid #987044;
+    box-shadow: 0 12px 35px #000a;
+    overflow: hidden;
+}
+
+.castle-sky {
+    height: 85px;
+    background: linear-gradient(#11162e, #343a56);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    color: #f5d68c;
+    font-size: 22px;
+}
+
+.castle-title {
+    font-size: 15px;
+    letter-spacing: 4px;
+    font-weight: bold;
+}
+
+/* ROOF */
+
+.castle-roof {
+    height: 145px;
+    background: #71382e;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 90px;
+    color: #f5d68c;
+    font-size: 45px;
+    position: relative;
+}
+
+.roof-tower {
+    font-size: 34px;
+}
+
+/* BUILDING */
+
+.castle-building {
+    background-color: #8c8174;
+    background-image:
+        repeating-linear-gradient(
+            0deg,
+            transparent 0px,
+            transparent 45px,
+            #554a40 46px,
+            #554a40 49px
+        ),
+        repeating-linear-gradient(
+            90deg,
+            transparent 0px,
+            transparent 95px,
+            #65584b 96px,
+            #65584b 99px
+        );
+
+    border: 8px solid #514239;
+    padding: 12px;
+    display: grid;
+    grid-template-columns: 1fr 1.5fr 1.5fr 1fr;
+    gap: 9px;
+}
+
+/* TOWERS */
+
+.tower {
+    background: #75685c;
+    border: 5px solid #44352b;
+    min-height: 240px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    align-items: center;
+    padding: 10px 3px;
+    color: #f8d99c;
+    text-align: center;
+}
+
+.tower h3 {
+    font-size: 11px;
+}
+
+.tower-window {
+    font-size: 35px;
+}
+
+.tower-stone {
+    font-size: 17px;
+}
+
+/* ROOMS */
+
+.room {
+    min-height: 225px;
+    border: 5px solid #513629;
+    padding: 12px 5px;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: space-around;
+    justify-content: center;
+    gap: 12px;
+    box-shadow: inset 0 0 20px #0006;
+}
+
+.room-heading {
+    width: 100%;
+    text-align: center;
+    font-size: 12px;
+    color: #ffdf9e;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.bedroom {
+    background: linear-gradient(135deg, #713f48, #3e2939);
+}
+
+.library {
+    background: linear-gradient(135deg, #69462c, #30251e);
+}
+
+.throne-room {
+    background: linear-gradient(135deg, #794f36, #35241e);
+    grid-column: 2 / 4;
+    min-height: 180px;
+}
+
+.secret-room {
+    background: linear-gradient(135deg, #44406c, #22243c);
+    grid-column: 1 / 5;
+    min-height: 150px;
+}
+
+/* CLICKABLE OBJECTS */
+
+.location {
+    width: 110px;
+    min-height: 85px;
+    padding: 8px;
+    background: #d7bc8d;
+    color: #372619;
+    border: 3px solid #75502c;
+    border-radius: 5px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    font-size: 30px;
+    box-shadow: 0 4px 7px #0006;
+}
+
+.location small {
+    font-size: 11px;
+}
+
+.location:hover:not(:disabled) {
+    background: #ffe0a0;
+    box-shadow: 0 0 15px #f8d47c;
+}
+
+.location.wrong {
+    background: #b95d50;
+    color: white;
+    border-color: #682b25;
+}
+
+.location.correct {
+    background: #a5d48c;
+    border-color: #426e30;
+    color: #24351d;
+}
+
+.location:disabled {
+    opacity: .7;
+    cursor: not-allowed;
+}
+
+/* MAIN GATE */
+
+.castle-door {
+    grid-column: 2 / 4;
+    width: 115px;
+    height: 100px;
+    margin: auto;
+    background: #4a291b;
+    border: 6px solid #2e1b13;
+    border-radius: 60px 60px 0 0;
+    color: #f6d391;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-size: 28px;
+}
+
+.castle-door small {
+    font-size: 9px;
+}
+
+/* GROUND */
+
+.castle-ground {
+    background: #383b2d;
+    padding: 15px;
+    font-size: 23px;
+    text-align: center;
+}
+
+/* GAME CONTROLS */
+
+.message {
+    margin: 20px auto;
+    padding: 15px;
+    background: #e9d6af;
+    color: #50351f;
+    border: 2px solid #a27a45;
+    border-radius: 8px;
+    text-align: center;
+    font-weight: bold;
+}
+
+.controls {
+    display: flex;
+    gap: 15px;
+    max-width: 500px;
+    margin: auto;
+}
+
+.controls button {
+    flex: 1;
+    padding: 14px;
+    border-radius: 7px;
+}
+
+.hint-btn {
+    background: #d4a443;
+    color: #352414;
+}
+
+.restart-btn {
+    background: #68432c;
+    color: white;
+}
+
+.result-panel {
+    text-align: center;
+}
+
+#foundTreasure {
+    font-size: 75px;
+    margin: 20px;
+}
+
+#resultText {
+    line-height: 1.7;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #d7bb87;
+    font-size: 13px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* MOBILE */
+
+@media(max-width: 650px) {
+
+    header h1 {
+        font-size: 25px;
+    }
+
+    .castle-roof {
+        height: 90px;
+        gap: 35px;
+    }
+
+    .castle-building {
+        grid-template-columns: 1fr 1fr;
+        padding: 6px;
+        gap: 6px;
+    }
+
+    .tower {
+        min-height: 150px;
+    }
+
+    .room {
+        min-height: 165px;
+        padding: 7px 3px;
+        gap: 5px;
+    }
+
+    .room-heading {
+        font-size: 10px;
+    }
+
+    .throne-room {
+        grid-column: 1 / 3;
+    }
+
+    .secret-room {
+        grid-column: 1 / 3;
+    }
+
+    .castle-door {
+        grid-column: 1 / 3;
+    }
+
+    .location {
+        width: 85px;
+        min-height: 72px;
+        font-size: 24px;
+    }
+
+    .location small {
+        font-size: 9px;
+    }
+
+    .controls {
+        flex-direction: column;
+    }
+}
