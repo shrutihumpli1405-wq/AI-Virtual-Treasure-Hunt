@@ -299,3 +299,32 @@ button:hover {
     cursor: not-allowed;
 }
 
+.castle-scene {
+    position: relative;
+    overflow: hidden;
+}
+
+.knight {
+    position: absolute;
+    z-index: 20;
+    left: 40px;
+    top: 420px;
+    bottom: auto;
+    transition: left 0.85s ease-in-out,
+                top 0.85s ease-in-out;
+}
+
+.knight.walking {
+    animation: walkingMotion 0.22s infinite alternate;
+}
+
+@keyframes walkingMotion {
+    from {
+        transform: translateY(0) rotate(-4deg);
+    }
+    to {
+        transform: translateY(-7px) rotate(4deg);
+    }
+}
+
+
