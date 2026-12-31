@@ -302,3 +302,18 @@ document.querySelectorAll(".location").forEach(button => {
 });
 
 console.log("Ancient Castle Treasure Hunt loaded!");
+document.getElementById("startBtn").addEventListener("click", function () {
+
+    const name = document.getElementById("playerName").value.trim();
+
+    if (name === "") {
+        alert("Please enter your name first!");
+        return;
+    }
+
+    document.getElementById("setupPanel").style.display = "none";
+    document.getElementById("gamePanel").style.display = "block";
+
+    document.getElementById("displayName").textContent = name;
+
+});
