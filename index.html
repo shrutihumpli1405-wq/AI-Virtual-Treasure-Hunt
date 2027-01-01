@@ -1,29 +1,101 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Castle Treasure</title>
-<link rel="stylesheet" href="style.css?v=6">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Lost Kingdom | Treasure Hunt</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<p id="hud" role="status"></p>
-<div id="world">
-  <img src="castle.jpg" alt="A medieval castle on a misty cliff with a stone bridge">
-  <div class="mist"></div>
-  <svg id="hero" viewBox="0 0 40 60" aria-label="Explorer">
-    <ellipse cx="20" cy="57" rx="12" ry="3" fill="#0006"/>
-    <path class="leg" d="M17 40l-4 16" stroke="#3a2a1c" stroke-width="5"/>
-    <path class="leg" d="M23 40l4 16" stroke="#3a2a1c" stroke-width="5"/>
-    <path d="M13 21h14l4 22H9z" fill="#8c2f23"/>
-    <circle cx="20" cy="15" r="7" fill="#e3b187"/>
-    <path d="M8 11h24l-6-2-2-7h-8l-2 7z" fill="#5b3a1e"/>
-    <circle cx="34" cy="30" r="4" fill="#ffd36b"/>
-  </svg>
-  <div id="chest">💰</div>
+
+<header>
+    <h1>🏰 THE LOST KINGDOM</h1>
+    <p>Discover the secrets hidden within the ancient castle</p>
+</header>
+
+<main class="game-container">
+
+    <section class="game-screen">
+        <div class="top-info">
+            <span id="roomName">Castle Entrance</span>
+            <span id="clueCount">Clues: 0 / 4</span>
+        </div>
+
+        <div class="castle-scene" id="castleScene">
+            <div class="torch torch-left">🔥</div>
+            <div class="torch torch-right">🔥</div>
+
+            <div class="room-decoration" id="decoration">🏰</div>
+
+            <div class="explorer" id="explorer">🧙</div>
+
+            <div class="scene-message" id="sceneMessage">
+                Welcome, brave explorer!
+            </div>
+        </div>
+
+        <div class="navigation">
+            <button class="arrow up" onclick="move('forward')">⬆</button>
+            <button class="arrow left" onclick="move('left')">⬅</button>
+            <button class="arrow down" onclick="move('backward')">⬇</button>
+            <button class="arrow right" onclick="move('right')">➡</button>
+        </div>
+
+        <p class="navigation-text">
+            Use the arrows to explore the castle
+        </p>
+    </section>
+
+    <aside class="side-panel">
+
+        <h2>📜 Explorer's Journal</h2>
+        <p id="journal">
+            Your journey begins here. Explore the castle to discover its secrets.
+        </p>
+
+        <div class="ai-box">
+            <h2>✨ AI Castle Guardian</h2>
+            <p id="aiMessage">
+                Welcome, explorer! I shall guide you through this mysterious kingdom.
+            </p>
+
+            <button onclick="getAIHint()" class="hint-button">
+                Ask AI for a Hint
+            </button>
+        </div>
+
+        <div class="inventory">
+            <h2>🎒 Inventory</h2>
+            <p id="inventory">No clues collected yet.</p>
+        </div>
+
+        <button class="action-button" onclick="searchRoom()">
+            🔍 Search This Room
+        </button>
+
+        <button class="action-button" onclick="solveRiddle()">
+            🧩 Solve Riddle
+        </button>
+
+        <button class="restart-button" onclick="restartGame()">
+            Restart Adventure
+        </button>
+
+    </aside>
+</main>
+
+<div id="riddleModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal()">×</span>
+        <h2>🧩 Ancient Castle Riddle</h2>
+        <p id="riddleQuestion"></p>
+        <input type="text" id="answer" placeholder="Enter your answer">
+        <button onclick="checkAnswer()">Submit Answer</button>
+        <p id="result"></p>
+    </div>
 </div>
-<div id="panel"></div>
-<script src="ai.js?v=6"></script>
-<script src="script.js?v=6"></script>
+
+<script src="script.js"></script>
 </body>
 </html>
