@@ -249,3 +249,13 @@ canvas {
     pointer-events: auto;
     cursor: pointer;
 }
+#riddleModal {
+    z-index: 9999;
+}
+
+#hintButton {
+    position: relative;
+    z-index: 10000;
+    pointer-events: auto;
+    cursor: pointer;
+}
