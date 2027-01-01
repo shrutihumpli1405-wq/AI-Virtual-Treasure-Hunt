@@ -351,28 +351,28 @@ function openRiddle(index) {
 // =====================================
 
 function showRiddleHint() {
-
     const hintElement = document.getElementById("hintText");
 
-    if (activeRiddle === null) {
-        hintElement.textContent = "Find a riddle checkpoint first!";
+    console.log("Hint button clicked");
+    console.log("Active riddle:", activeRiddle);
+    console.log("Riddles:", riddles);
+
+    if (activeRiddle === null || activeRiddle === undefined) {
+        hintElement.textContent = "Please reach a riddle checkpoint first!";
         hintElement.style.display = "block";
         return;
     }
 
     const currentHint = riddles[activeRiddle].hint;
 
-    hintElement.textContent =
-        "💡 Castle Guardian's Hint: " + currentHint;
+    if (!currentHint) {
+        hintElement.textContent = "Hint is missing for this riddle!";
+    } else {
+        hintElement.textContent = "💡 Castle Guardian's Hint: " + currentHint;
+    }
 
     hintElement.style.display = "block";
 }
-// Attach hint button click event
-document.getElementById("hintButton").addEventListener("click", showRiddleHint);
-
-// =====================================
-// CHECK ANSWER
-// =====================================
 
 function checkAnswer() {
     if (activeRiddle === null) return;
