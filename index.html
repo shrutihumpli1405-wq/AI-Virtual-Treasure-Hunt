@@ -43,49 +43,43 @@
     </main>
 
     <!-- Riddle Popup -->
-    <div id="riddleModal" class="modal">
-        <div class="modal-content">
-            <h2>📜 The Castle Guardian's Riddle</h2>
-            <p id="riddleQuestion"></p>
+    
+<!-- Riddle Popup -->
+<div id="riddleModal" class="modal">
+    <div class="modal-content">
 
-            <input
-                type="text"
-                id="answerInput"
-                placeholder="Enter your answer..."
-                autocomplete="off"
-            >
-            <button id="submitAnswer" class="action-button">
-    Submit Answer
-</button>
+        <h2>📜 The Castle Guardian's Riddle</h2>
 
-<button id="hintButton" class="hint-button" type="button">
-    💡 Get a Hint
-</button>
+        <p id="riddleQuestion"></p>
 
-<p id="hintText" class="hint-text"></p>
-<p id="feedback"></p>
+        <input
+            type="text"
+            id="answerInput"
+            placeholder="Enter your answer..."
+        >
 
-            <button id="submitAnswer" class="action-button">
-                Submit Answer
-            </button>
+        <button
+            type="button"
+            id="submitAnswer"
+            class="action-button">
+            Submit Answer
+        </button>
 
-            <button type="button" id="hintButton" class="hint-button">
-    💡 Get a Hint
-</button>
-            <button
-    id="hintButton"
-    class="hint-button"
-    type="button"
-    onclick="alert('Hint button is working!')">
-    💡 Get a Hint
-</button>
+        <button
+            type="button"
+            id="hintButton"
+            class="hint-button"
+            onclick="alert('Hint button is working!')">
+            💡 Get a Hint
+        </button>
 
-<p id="hintText" class="hint-text"></p>
+        <p id="hintText" class="hint-text"></p>
 
-            <p id="hintText" class="hint-text"></p>
-            <p id="feedback"></p>
-        </div>
+        <p id="feedback"></p>
+
     </div>
+</div>
+
 
     <!-- Victory Popup -->
     <div id="victoryModal" class="modal">
