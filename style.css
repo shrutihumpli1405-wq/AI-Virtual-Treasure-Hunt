@@ -242,3 +242,10 @@ canvas {
 .hint-text.show {
     display: block;
 }
+#hintButton {
+    display: block !important;
+    position: relative;
+    z-index: 20;
+    pointer-events: auto;
+    cursor: pointer;
+}
