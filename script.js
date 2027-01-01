@@ -351,20 +351,19 @@ function openRiddle(index) {
 // =====================================
 
 function showRiddleHint() {
+    const hintElement = document.getElementById("hintText");
+
     if (activeRiddle === null) {
-        hintText.textContent = "Find a glowing checkpoint first!";
-        hintText.style.display = "block";
+        hintElement.textContent = "Reach a glowing checkpoint first!";
+        hintElement.classList.add("show");
         return;
     }
 
-    const currentRiddle = riddles[activeRiddle];
+    const hint = riddles[activeRiddle].hint;
 
-    hintText.textContent =
-        "💡 Castle Guardian's Hint: " + currentRiddle.hint;
-
-    hintText.style.display = "block";
+    hintElement.textContent = "💡 Castle Guardian's Hint: " + hint;
+    hintElement.classList.add("show");
 }
-
 // Attach hint button click event
 document.getElementById("hintButton").addEventListener("click", showRiddleHint);
 
