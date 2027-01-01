@@ -1,63 +1,244 @@
-// [place, riddle, answer, hint, x%, y%]  x and y are positions on the picture
-const C=[ // [place, x%, y%]
-['the stone bridge',66,80],['the castle gate',43,66],['the left watchtower',16,46],['the tall round tower',66,28],['the blue-roofed keep',37,33]];
-// ===== AI: adaptive difficulty (online logistic model) =====
-// Q[place] = [easy, medium, hard], each is [riddle, answer, hint]
-const Q=[
-[['I have four legs but cannot walk. You eat on me.','table','It is furniture.'],['What has hands but cannot clap?','clock','It tells the time.'],['The more you take, the more you leave behind. What are they?','footsteps','Think about walking.']],
-[['Unscramble: YEK','key','It opens a lock.'],['Decode: 01000111 01000101 01001101','gem','Eight digits make one letter.'],['Decode: 01000110 01001100 01000001 01000111','flag','Eight digits make one letter.']],
-[['Each letter moved one place forward: HPME','gold','Move each letter one place back.'],['Each letter moved three places forward: JROG','gold','Move each letter three places back.'],['Each letter moved seven places forward: ZDVYK','sword','Move each letter seven places back.']],
-[['What is full of holes but still holds water?','sponge','You wash with it.'],['What gets wetter the more it dries?','towel','Think about after a bath.'],['I speak without a mouth and hear without ears. What am I?','echo','Shout in a cave.']],
-[['Unscramble: GNIK','king','He rules the castle.'],['Unscramble: NORCW','crown','A king wears it.'],['Unscramble: EAUERSTR','treasure','Every hunter wants it.']]];
-const LEVELS=['Easy','Medium','Hard'];
-let skill=0; // the model's estimate of the player, starts average
-// chance of success = sigmoid(skill - difficulty); difficulty is -1, 0 or 1
-const predict=d=>1/(1+Math.exp(d-skill));
-const chooseLevel=()=>skill<-0.4?0:skill>0.4?2:1;
-// learn: move skill by the gap between what happened and what was predicted
-function learn(level,wrong,hint){
-  const result=Math.max(0,1-0.3*wrong-(hint?0.4:0));
-  skill+=1.5*(result-predict(level-1));
-}
-const $=id=>document.getElementById(id);
-const hud=$('hud'),hero=$('hero'),panel=$('panel'),world=$('world');
-let n,score,used,busy;
-function place(x,y){
-  hero.style.left=x+'%';hero.style.top=y+'%';
-  hero.style.width=(4+y*.07)+'%'; // smaller when farther away
-}
-function show(html){busy=true;panel.innerHTML=html;panel.style.display='block'}
-function hide(){busy=false;panel.style.display='none'}
-const say=extra=>hud.textContent=`Clue ${n+1} of 5: search ${C[n][0]}. Score ${score}. ${extra}`;
-function intro(){
-  n=0;score=0;skill=0;$('chest').style.display='none';place(85,97);
-  show('<h2>The Castle Treasure</h2><p>Tap the picture to move your explorer. Search each place to uncover five clues and the treasure.</p><button id="go">Enter the castle</button>');
-  $('go').onclick=e=>{e.stopPropagation();hide();say('Tap to walk.')};
-}
-world.onclick=e=>{
-  if(busy)return;
-  const r=world.getBoundingClientRect();
-  const x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;
-  place(x,y);busy=true;hero.classList.add('walk');
-  setTimeout(()=>{
-    busy=false;hero.classList.remove('walk');
-    const d=Math.hypot(x-C[n][1],(y-C[n][2])*1.4);
-    if(d<10)clue();else say(d<25?'You are very close.':'Not here yet.');
-  },1200);
+
+let x = 1;
+let y = 1;
+let clues = [];
+let searchedRooms = [];
+
+const rooms = {
+    "1,1": {
+        name: "Castle Entrance",
+        decoration: "🏰",
+        message: "Your adventure begins at the ancient castle!"
+    },
+    "1,0": {
+        name: "Dark Corridor",
+        decoration: "🕯️",
+        message: "A mysterious corridor lies ahead."
+    },
+    "0,0": {
+        name: "Ancient Library",
+        decoration: "📚",
+        clue: "Ancient Scroll",
+        message: "Dusty books hide an ancient secret."
+    },
+    "2,0": {
+        name: "Royal Armoury",
+        decoration: "⚔️",
+        clue: "Golden Sword",
+        message: "You discover the weapons of ancient kings."
+    },
+    "0,1": {
+        name: "Secret Chamber",
+        decoration: "🗝️",
+        clue: "Silver Key",
+        message: "A secret chamber filled with mysterious objects."
+    },
+    "2,1": {
+        name: "Royal Throne Room",
+        decoration: "👑",
+        clue: "Royal Crown",
+        message: "The throne of the lost king stands before you."
+    },
+    "0,2": {
+        name: "Ancient Dungeon",
+        decoration: "⛓️",
+        message: "An old dungeon. Something is hidden here."
+    },
+    "1,2": {
+        name: "Mystery Hall",
+        decoration: "🕯️",
+        message: "Strange symbols cover the walls."
+    },
+    "2,2": {
+        name: "Treasure Vault",
+        decoration: "💎",
+        message: "You have discovered the legendary treasure!"
+    }
 };
-function clue(){
-  const level=chooseLevel(),[q,a,h]=Q[n][level];let wrong=0;used=false;
-  show(`<small>AI picked: ${LEVELS[level]} (predicted success ${Math.round(predict(level-1)*100)}%)</small><p>${q}</p><form id="f"><input id="a" aria-label="Your answer" autocomplete="off" required><button>Check answer</button><button type="button" id="h">Hint (−20)</button><button type="button" id="ask">Ask the AI wizard (−20)</button></form><p id="msg"></p>`);
-  $('h').onclick=()=>{used=true;$('msg').textContent=h};
-  $('ask').onclick=()=>{used=true;askAI(q,a,h,$('a').value)};
-  $('f').onsubmit=e=>{
-    e.preventDefault();
-    if($('a').value.trim().toLowerCase()!==a){wrong++;$('msg').textContent='Not that one. Try again.';return}
-    learn(level,wrong,used);score+=used?80:100;n++;
-    if(n<C.length){hide();say('Well done!');return}
-    $('chest').style.display='block';hud.textContent='Treasure found!';
-    show(`<h2>The treasure is yours</h2><p>Score: ${score} of 500</p><button id="again">Play again</button>`);
-    $('again').onclick=intro;
-  };
+
+const riddles = [
+    {
+        question: "I have many pages but I am not a tree. I hold knowledge but cannot speak. What am I?",
+        answer: "book"
+    },
+    {
+        question: "I am made of metal and open doors, but I am not a handle. What am I?",
+        answer: "key"
+    },
+    {
+        question: "I sit on a king's head and shine like gold. What am I?",
+        answer: "crown"
+    }
+];
+
+let currentRiddle = 0;
+let solved = [];
+
+function getRoom() {
+    return rooms[`${x},${y}`];
 }
-intro();
+
+function updateScene() {
+    const room = getRoom();
+
+    document.getElementById("roomName").textContent = room.name;
+    document.getElementById("decoration").textContent = room.decoration;
+    document.getElementById("sceneMessage").textContent = room.message;
+
+    document.getElementById("clueCount").textContent =
+        `Clues: ${clues.length} / 4`;
+
+    document.getElementById("inventory").textContent =
+        clues.length ? clues.join(", ") : "No clues collected yet.";
+
+    document.getElementById("journal").textContent =
+        `You are exploring the ${room.name}. ${room.message}`;
+}
+
+function move(direction) {
+    let newX = x;
+    let newY = y;
+
+    if (direction === "forward") newY--;
+    if (direction === "backward") newY++;
+    if (direction === "left") newX--;
+    if (direction === "right") newX++;
+
+    if (!rooms[`${newX},${newY}`]) {
+        document.getElementById("aiMessage").textContent =
+            "The castle walls block your path! Try another direction.";
+        return;
+    }
+
+    x = newX;
+    y = newY;
+
+    updateScene();
+
+    document.getElementById("aiMessage").textContent =
+        `Welcome to the ${getRoom().name}. Explore carefully, brave adventurer!`;
+
+    if (x === 2 && y === 2) {
+        if (clues.length === 4) {
+            document.getElementById("sceneMessage").textContent =
+                "🏆 YOU FOUND THE LEGENDARY TREASURE!";
+            document.getElementById("aiMessage").textContent =
+                "Congratulations! You have solved the castle's mysteries!";
+        } else {
+            document.getElementById("aiMessage").textContent =
+                "The treasure vault is here, but you need all four clues to claim the treasure!";
+        }
+    }
+}
+
+function searchRoom() {
+    const room = getRoom();
+    const position = `${x},${y}`;
+
+    if (searchedRooms.includes(position)) {
+        document.getElementById("aiMessage").textContent =
+            "You have already searched this room.";
+        return;
+    }
+
+    searchedRooms.push(position);
+
+    if (room.clue) {
+        clues.push(room.clue);
+
+        document.getElementById("aiMessage").textContent =
+            `✨ Amazing! You discovered: ${room.clue}`;
+
+        updateScene();
+    } else if (position === "2,2") {
+        if (clues.length === 4) {
+            document.getElementById("sceneMessage").textContent =
+                "💎 THE TREASURE IS YOURS!";
+            document.getElementById("aiMessage").textContent =
+                "You have conquered the Lost Kingdom!";
+            alert("🏆 CONGRATULATIONS! YOU FOUND THE TREASURE!");
+        } else {
+            document.getElementById("aiMessage").textContent =
+                "The vault requires all four hidden clues. Keep exploring!";
+        }
+    } else {
+        document.getElementById("aiMessage").textContent =
+            "You found some mysterious symbols. Keep exploring!";
+    }
+}
+
+function getAIHint() {
+    let hint;
+
+    if (clues.length === 0) {
+        hint = "Begin your search in the Ancient Library or Royal Armoury. Hidden objects await!";
+    } else if (clues.length === 1) {
+        hint = "Good start! Explore the Secret Chamber and Royal Throne Room.";
+    } else if (clues.length === 2) {
+        hint = "Two clues found! There are still secrets in the remaining castle rooms.";
+    } else if (clues.length === 3) {
+        hint = "You are very close! Find the last hidden object before entering the vault.";
+    } else {
+        hint = "All four clues collected! Head to the Treasure Vault at the bottom-right of the castle.";
+    }
+
+    document.getElementById("aiMessage").textContent =
+        "🤖 AI GUARDIAN: " + hint;
+}
+
+function solveRiddle() {
+    if (solved.length === riddles.length) {
+        document.getElementById("aiMessage").textContent =
+            "You have solved all the ancient riddles!";
+        return;
+    }
+
+    currentRiddle = solved.length;
+
+    document.getElementById("riddleQuestion").textContent =
+        riddles[currentRiddle].question;
+
+    document.getElementById("answer").value = "";
+    document.getElementById("result").textContent = "";
+
+    document.getElementById("riddleModal").style.display = "flex";
+}
+
+function checkAnswer() {
+    const answer = document.getElementById("answer")
+        .value.trim().toLowerCase();
+
+    if (answer === riddles[currentRiddle].answer) {
+        solved.push(currentRiddle);
+
+        document.getElementById("result").textContent =
+            "✨ Correct! The ancient secret is revealed!";
+
+        document.getElementById("aiMessage").textContent =
+            "The Castle Guardian is impressed by your intelligence!";
+
+        setTimeout(closeModal, 1200);
+    } else {
+        document.getElementById("result").textContent =
+            "Incorrect! Think carefully and try again.";
+    }
+}
+
+function closeModal() {
+    document.getElementById("riddleModal").style.display = "none";
+}
+
+function restartGame() {
+    x = 1;
+    y = 1;
+    clues = [];
+    searchedRooms = [];
+    solved = [];
+
+    updateScene();
+
+    document.getElementById("aiMessage").textContent =
+        "A new adventure begins! Good luck, explorer!";
+}
+
+updateScene();
