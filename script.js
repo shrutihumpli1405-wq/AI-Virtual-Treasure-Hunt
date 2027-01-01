@@ -32,27 +32,24 @@ const riddles = [
     {
         question: "I follow you everywhere, but disappear in darkness. What am I?",
         answers: ["shadow", "a shadow"],
-        hint: "Look down when sunlight shines. You can see something following you."
     },
     {
         question: "I have a head and a tail, but no body. What am I?",
         answers: ["coin", "a coin"],
-        hint: "You might find me in a king's treasure box."
+        
     },
     {
         question: "I become shorter as I give light. What am I?",
         answers: ["candle", "a candle"],
-        hint: "You may find me lighting the dark castle corridors."
-    },
+        
     {
         question: "I have hands but cannot clap. What am I?",
         answers: ["clock", "a clock"],
-        hint: "You can find me on the wall. I tell you the time."
+        
     },
     {
         question: "I am hidden, valuable, and guarded by the castle. What am I?",
         answers: ["treasure", "gold", "a treasure"],
-        hint: "The thing you have been searching for throughout the castle!"
     }
 ];
 
@@ -345,28 +342,12 @@ function openRiddle(index) {
 
     setTimeout(() => answerInput.focus(), 100);
 }
-// Connect Hint Button
-document.getElementById("hintButton").onclick = showRiddleHint;
 
 // =====================================
 // HINT FEATURE
 // =====================================
 
-function showRiddleHint() {
-    const hintElement = document.getElementById("hintText");
 
-    if (activeRiddle === null) {
-        alert("Please reach a riddle checkpoint first!");
-        return;
-    }
-
-    const currentHint = riddles[activeRiddle].hint;
-
-    hintElement.innerHTML = "💡 Castle Guardian's Hint:<br>" + currentHint;
-
-    hintElement.style.display = "block";
-    hintElement.style.visibility = "visible";
-}
 
 function checkAnswer() {
     if (activeRiddle === null) return;
