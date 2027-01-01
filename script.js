@@ -345,6 +345,8 @@ function openRiddle(index) {
 
     setTimeout(() => answerInput.focus(), 100);
 }
+// Connect Hint Button
+document.getElementById("hintButton").onclick = showRiddleHint;
 
 // =====================================
 // HINT FEATURE
