@@ -12,20 +12,14 @@ body {
 }
 
 header {
-    padding: 22px 12px;
+    padding: 22px;
     background: linear-gradient(#4a2c19, #1b100a);
     border-bottom: 3px solid #b58a45;
 }
 
 header h1 {
     color: #f4cf83;
-    margin: 0 0 10px;
-    font-size: 32px;
-}
-
-header p {
-    margin: 0;
-    color: #e6c99a;
+    margin-bottom: 10px;
 }
 
 main {
@@ -39,7 +33,7 @@ main {
     justify-content: space-around;
     flex-wrap: wrap;
     gap: 12px;
-    padding: 14px;
+    padding: 15px;
     margin-bottom: 15px;
     background: #352014;
     border: 2px solid #a8793e;
@@ -59,7 +53,7 @@ canvas {
     display: block;
     width: 100%;
     height: auto;
-    background: #38251a;
+    background: #493323;
     border: 2px solid #d0a45d;
     border-radius: 5px;
 }
@@ -93,10 +87,11 @@ canvas {
     height: 55px;
     font-size: 25px;
     cursor: pointer;
-    color: #fff0c9;
+    color: white;
     background: #704522;
     border: 2px solid #d4a65c;
     border-radius: 10px;
+    touch-action: none;
 }
 
 .controls button:hover {
@@ -132,16 +127,23 @@ canvas {
 }
 
 .hint-button {
+    display: block;
+    margin: 12px auto;
     color: #fff0c9;
     background: #375b49;
-    border-color: #8bb99c;
+    border: 2px solid #8bb99c;
+}
+
+.hint-button:hover {
+    background: #49775e;
 }
 
 .restart-button:hover,
-.action-button:hover,
-.hint-button:hover {
+.action-button:hover {
     filter: brightness(1.2);
 }
+
+/* Popup styling */
 
 .modal {
     display: none;
@@ -182,16 +184,18 @@ canvas {
     font-size: 16px;
     border: 2px solid #d4a65c;
     border-radius: 7px;
-    outline: none;
 }
+
+/* Hint message */
 
 .hint-text {
     display: none;
     padding: 12px;
+    margin-top: 12px;
     color: #ffe09b;
     background: #263b30;
     border: 1px solid #8bb99c;
-    border-radius: 7px;
+    border-radius: 8px;
     line-height: 1.5;
 }
 
@@ -201,7 +205,7 @@ canvas {
 }
 
 .victory-content h1 {
-    font-size: 55px;
+    font-size: 50px;
 }
 
 @media (max-width: 600px) {
