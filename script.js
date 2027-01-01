@@ -353,25 +353,17 @@ function openRiddle(index) {
 function showRiddleHint() {
     const hintElement = document.getElementById("hintText");
 
-    console.log("Hint button clicked");
-    console.log("Active riddle:", activeRiddle);
-    console.log("Riddles:", riddles);
-
-    if (activeRiddle === null || activeRiddle === undefined) {
-        hintElement.textContent = "Please reach a riddle checkpoint first!";
-        hintElement.style.display = "block";
+    if (activeRiddle === null) {
+        alert("Please reach a riddle checkpoint first!");
         return;
     }
 
     const currentHint = riddles[activeRiddle].hint;
 
-    if (!currentHint) {
-        hintElement.textContent = "Hint is missing for this riddle!";
-    } else {
-        hintElement.textContent = "💡 Castle Guardian's Hint: " + currentHint;
-    }
+    hintElement.innerHTML = "💡 Castle Guardian's Hint:<br>" + currentHint;
 
     hintElement.style.display = "block";
+    hintElement.style.visibility = "visible";
 }
 
 function checkAnswer() {
