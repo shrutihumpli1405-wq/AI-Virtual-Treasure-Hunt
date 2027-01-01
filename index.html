@@ -1,107 +1,89 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The Lost Treasure | Medieval Adventure</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Castle Treasure</title>
+<meta name="claude:search" content="A medieval castle treasure hunt. Players solve five riddles and codes to lead an explorer to a chest, with hints, a timer and a score. Dark navy and brass look.">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Alegreya+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#10233a;--card:#18324f;--ink:#eee6d2;--gold:#d9ad52;--sea:#7fb7ad;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 'Alegreya Sans',sans-serif}
+main{max-width:34rem;margin:auto;padding:2rem 1.2rem}
+h1,h2{font-family:'IM Fell English SC',Georgia,serif;color:var(--gold);font-weight:400;line-height:1.15}
+h1{font-size:2.8rem;margin:.2em 0}
+.card{background:var(--card);border:3px double var(--gold);padding:1.4rem;margin:1rem 0}
+.clue{font-size:1.25rem;overflow-wrap:anywhere}
+input,button{font:inherit;padding:.65rem 1rem;border:2px solid var(--gold);border-radius:3px}
+input{width:100%;background:var(--bg);color:var(--ink);margin-bottom:.7rem}
+button{background:var(--gold);color:var(--bg);font-weight:700;cursor:pointer;margin:0 .4rem .4rem 0}
+button.alt{background:transparent;color:var(--gold)}
+.path{display:flex;gap:.5rem}
+.path i{flex:1;height:8px;border:1px solid var(--gold)}
+.path i.on{background:var(--gold)}
+.stats{display:flex;justify-content:space-between;margin:.8rem 0;color:var(--sea)}
+#hero{transition:transform .8s}
+#lid{transition:transform .6s}
+#msg{min-height:1.6em;color:var(--sea)}
+.shake{animation:s .3s}
+@keyframes s{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@media(prefers-reduced-motion:reduce){.shake{animation:none}}
+</style>
 </head>
 <body>
-
-<header class="top-header">
-    <h1>🏰 THE LOST TREASURE</h1>
-    <p>A Medieval Castle Adventure</p>
-</header>
-
-<!-- HOME SCREEN -->
-<section id="home" class="screen active">
-    <div class="castle-scene">
-        <div class="moon">🌙</div>
-
-        <div class="castle">
-            <div class="tower">♜</div>
-            <div class="main-castle">
-                <div class="window">✦</div>
-                <div class="window">✦</div>
-                <div class="castle-door">🚪</div>
-            </div>
-            <div class="tower">♜</div>
-        </div>
-
-        <div class="explorer outside">🧙‍♂️</div>
-    </div>
-
-    <div class="welcome">
-        <h2>Enter the Ancient Castle</h2>
-        <p>
-            A mysterious treasure lies hidden inside this ancient castle.
-            Become an explorer, discover secret clues and unlock the
-            legendary treasure.
-        </p>
-        <button onclick="startGame()">⚔ START ADVENTURE</button>
-    </div>
-</section>
-
-<!-- GAME SCREEN -->
-<section id="game" class="screen">
-
-    <div class="game-info">
-        <span>🗝 Clues: <b id="clueCount">0</b></span>
-        <span>⭐ Score: <b id="score">0</b></span>
-        <span>🏰 <b id="roomName">Castle Entrance</b></span>
-    </div>
-
-    <div class="room-scene">
-        <h2 id="roomTitle">The Castle Entrance</h2>
-
-        <div class="room-art" id="roomArt">
-            <div class="room-explorer">🧙‍♂️</div>
-        </div>
-
-        <p id="roomDescription">
-            You have entered the ancient castle. Explore the room
-            and search for hidden objects.
-        </p>
-    </div>
-
-    <div class="explore-section">
-        <h3>🔍 Explore and Discover</h3>
-        <div id="objects" class="object-list"></div>
-    </div>
-
-    <div id="message" class="message">
-        Welcome, brave explorer!
-    </div>
-
-    <div class="riddle-box" id="riddleBox" hidden>
-        <h3>📜 A Mysterious Riddle</h3>
-        <p id="riddleQuestion"></p>
-        <input type="text" id="answer" placeholder="Enter your answer">
-        <button onclick="checkAnswer()">Submit Answer</button>
-        <button class="hint-btn" onclick="showHint()">Need a Hint?</button>
-        <p id="hint"></p>
-    </div>
-
-    <button id="nextButton" onclick="nextRoom()" hidden>
-        Enter Next Room ➜
-    </button>
-
-</section>
-
-<!-- TREASURE SCREEN -->
-<section id="treasure" class="screen">
-    <div class="treasure-content">
-        <h1>👑 THE TREASURE IS YOURS! 👑</h1>
-        <div class="treasure-chest">💰</div>
-        <h2>Congratulations, Brave Explorer!</h2>
-        <p>You have successfully discovered the lost treasure
-           of the ancient castle.</p>
-        <h3>Your Final Score: <span id="finalScore">0</span></h3>
-        <button onclick="restartGame()">Play Again</button>
-    </div>
-</section>
-
-<script src="script.js"></script>
+<main>
+<svg id="scene" viewBox="0 0 400 180" width="100%" role="img" aria-label="An explorer walking through a castle toward a treasure chest">
+<rect width="400" height="180" fill="#0b1a2d"/><circle cx="340" cy="30" r="14" fill="#eee6d2"/>
+<g fill="#6b7280"><path d="M20 150V50h10v10h10V50h10v10h10V50h10v100zM330 150V60h10v10h10V60h10v10h10V60h10v90zM70 150V85h20v10h20V85h20v10h20V85h20v10h20V85h20v10h20V85h20v10h20V85h20v65z"/></g>
+<path d="M35 150v-30a12 12 0 0 1 24 0v30z" fill="#3b2a1a"/>
+<rect y="150" width="400" height="30" fill="#3f4652"/>
+<g transform="translate(345 126)"><rect width="36" height="24" fill="#8a5a2b"/><rect id="lid" y="-10" width="36" height="10" fill="#a8702f"/><rect x="15" width="6" height="10" fill="#d9ad52"/></g>
+<g id="hero"><circle cy="117" r="7" fill="#e8b98a"/><path d="M-11 112h22l-5-3v-6h-12v6z" fill="#8a5a2b"/><path d="M-7 124h14v16h-14z" fill="#7fb7ad"/><path d="M-5 140v10M5 140v10" stroke="#eee6d2" stroke-width="4"/></g>
+</svg>
+<div id="app"></div>
+</main>
+<script>
+const C=[
+['The gatehouse','I have keys but open no locks. I have space but no room. What am I?','keyboard','You are probably near one if you are using a computer.'],
+['The wizard’s tower','Decode this: 01001011 01000101 01011001','key','It is binary. Each group of eight is one letter.'],
+['The royal library','Each letter has been moved three places forward: PDS','map','Move each letter three places back in the alphabet.'],
+['The dungeon passage','The more you take, the more you leave behind. What are they?','footsteps','Think about walking on a dusty floor.'],
+['The treasure room','Unscramble the word on the door: SURETREA','treasure','It is what every hunter is after.']];
+const app=document.getElementById('app');
+let n,score,hints,start,used,tick;
+let best=0;try{best=+localStorage.getItem('vaultBest')||0}catch(e){}
+const clock=()=>{const s=Math.floor((Date.now()-start)/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function move(step){
+document.getElementById('hero').style.transform=`translateX(${50+step*55}px)`;
+document.getElementById('lid').style.transform=step===5?'translateY(-12px)':'none';
+}
+function home(){
+move(0);
+app.innerHTML=`<h1>The Castle Treasure</h1><p>A king hid his treasure deep inside this castle. Solve five puzzles to lead the explorer to it.</p><div class="card">Each solved clue earns 100 points. Each hint costs 20.${best?`<br>Your best score: ${best}`:''}</div><button id="go">Start the hunt</button>`;
+document.getElementById('go').onclick=()=>{n=0;score=0;hints=0;start=Date.now();play()};
+}
+function play(){
+clearInterval(tick);used=false;move(n);
+const [t,q]=C[n];
+app.innerHTML=`<div class="path" aria-label="${n} of 5 solved">${C.map((_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div><div class="stats"><span>Score ${score}</span><span>Time <b id="t">${clock()}</b></span></div><h2>${t}</h2><div class="card clue" id="card">${q}</div><form id="f"><input id="a" aria-label="Your answer" placeholder="Type your answer" autocomplete="off" required><button>Check answer</button><button type="button" class="alt" id="h">Show hint (−20)</button></form><p id="msg" role="status"></p>`;
+tick=setInterval(()=>document.getElementById('t').textContent=clock(),1000);
+const msg=document.getElementById('msg'),card=document.getElementById('card');
+document.getElementById('h').onclick=e=>{if(!used){used=true;hints++;msg.textContent=C[n][3];e.target.disabled=true}};
+document.getElementById('f').onsubmit=e=>{
+e.preventDefault();
+if(document.getElementById('a').value.trim().toLowerCase()===C[n][2]){
+score+=used?80:100;n++;n<5?play():win();
+}else{msg.textContent='Not that one. Try again or take a hint.';card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake')}
+};
+}
+function win(){
+clearInterval(tick);move(5);const time=clock();
+best=Math.max(best,score);try{localStorage.setItem('vaultBest',best)}catch(e){}
+app.innerHTML=`<h1>The treasure is yours</h1><div class="card"><p class="clue">The explorer opened the king’s chest.</p>Score: ${score} of 500<br>Time: ${time}<br>Hints used: ${hints}</div><button id="again">Play again</button>`;
+document.getElementById('again').onclick=home;
+}
+home();
+</script>
 </body>
 </html>
