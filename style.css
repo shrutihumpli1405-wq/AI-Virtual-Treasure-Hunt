@@ -1,22 +1,10 @@
-:root{color-scheme:dark;--bg:#10233a;--card:#18324f;--ink:#eee6d2;--gold:#d9ad52;--sea:#7fb7ad;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 'Alegreya Sans',sans-serif}
-main{max-width:34rem;margin:auto;padding:2rem 1.2rem}
-h1,h2{font-family:'IM Fell English SC',Georgia,serif;color:var(--gold);font-weight:400;line-height:1.15}
-h1{font-size:2.8rem;margin:.2em 0}
-.card{background:var(--card);border:3px double var(--gold);padding:1.4rem;margin:1rem 0}
-.clue{font-size:1.25rem;overflow-wrap:anywhere}
-input,button{font:inherit;padding:.65rem 1rem;border:2px solid var(--gold);border-radius:3px}
-input{width:100%;background:var(--bg);color:var(--ink);margin-bottom:.7rem}
-button{background:var(--gold);color:var(--bg);font-weight:700;cursor:pointer;margin:0 .4rem .4rem 0}
-button.alt{background:transparent;color:var(--gold)}
-.path{display:flex;gap:.5rem}
-.path i{flex:1;height:8px;border:1px solid var(--gold)}
-.path i.on{background:var(--gold)}
-.stats{display:flex;justify-content:space-between;margin:.8rem 0;color:var(--sea)}
-#hero{transition:transform .8s}
-#lid{transition:transform .6s}
-#msg{min-height:1.6em;color:var(--sea)}
-.shake{animation:s .3s}
-@keyframes s{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
-@media(prefers-reduced-motion:reduce){.shake{animation:none}}
+body{margin:0;overflow:hidden;font:17px/1.5 Georgia,serif;color:#eee6d2;background:#10233a}
+canvas{display:block;touch-action:none}
+#hud{position:fixed;top:0;left:0;right:0;padding:10px;text-align:center;background:#10233acc}
+#panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,28rem);max-height:90vh;overflow:auto;background:#18324f;border:3px double #d9ad52;padding:1.2rem;display:none;overflow-wrap:anywhere}
+h2{margin:0 0 .5rem;color:#d9ad52}
+input{width:100%;font:inherit;padding:.5rem;margin-bottom:.6rem}
+button{font:inherit;padding:.5rem .9rem;margin:2px;background:#d9ad52;border:0;border-radius:4px;color:#10233a;cursor:pointer}
+#pad{position:fixed;bottom:14px;right:14px;text-align:center;user-select:none;touch-action:none}
+#pad button{width:52px;height:48px}
