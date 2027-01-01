@@ -10,6 +10,7 @@ const hud=$('hud'),hero=$('hero'),panel=$('panel'),world=$('world');
 let n,score,used,busy;
 function place(x,y){
   hero.style.left=x+'%';hero.style.top=y+'%';
+  hero.scrollIntoView({block:'center',behavior:'smooth'});
   hero.style.width=(4+y*.07)+'%'; // smaller when farther away
 }
 function show(html){busy=true;panel.innerHTML=html;panel.style.display='block'}
