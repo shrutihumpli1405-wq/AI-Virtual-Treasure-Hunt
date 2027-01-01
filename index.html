@@ -2,100 +2,642 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The Lost Kingdom | Treasure Hunt</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Lost Kingdom</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: #100b08;
+    color: #f4d9a2;
+    font-family: Georgia, serif;
+    text-align: center;
+}
+
+header {
+    padding: 12px;
+    background: linear-gradient(#50301a,#160d08);
+    border-bottom: 3px solid #b18a4b;
+}
+
+h1 { color: #edc77e; letter-spacing: 3px; }
+
+.game {
+    max-width: 1100px;
+    margin: auto;
+    padding: 15px;
+}
+
+.info {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+
+canvas {
+    width: 100%;
+    max-width: 900px;
+    border: 5px solid #9b703c;
+    border-radius: 8px;
+    background: #302116;
+    display: block;
+    margin: auto;
+}
+
+.message {
+    margin: 12px;
+    min-height: 30px;
+    color: #e9c27d;
+}
+
+.controls {
+    display: grid;
+    grid-template-columns: repeat(3, 65px);
+    gap: 8px;
+    justify-content: center;
+    margin: 15px auto;
+}
+
+.controls button {
+    font-size: 26px;
+    padding: 12px;
+    color: white;
+    background: #694421;
+    border: 2px solid #c59b5e;
+    border-radius: 10px;
+    cursor: pointer;
+    touch-action: none;
+}
+
+.controls button:active {
+    background: #bd8a48;
+}
+
+.up { grid-column: 2; }
+.left { grid-column: 1; }
+.down { grid-column: 2; }
+.right { grid-column: 3; }
+
+.panel {
+    background: #29190f;
+    border: 1px solid #986b39;
+    border-radius: 10px;
+    padding: 15px;
+    margin: 15px auto;
+    max-width: 600px;
+}
+
+button {
+    font-family: Georgia, serif;
+}
+
+.action {
+    background: #80552b;
+    color: white;
+    border: 1px solid #cba36b;
+    padding: 10px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #000d;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+    padding: 15px;
+}
+
+.modal-content {
+    background: #342114;
+    border: 3px solid #c49a58;
+    padding: 25px;
+    width: 100%;
+    max-width: 450px;
+    border-radius: 12px;
+}
+
+.modal input {
+    width: 100%;
+    padding: 12px;
+    margin: 12px 0;
+    background: #f4e6cb;
+    border: none;
+    border-radius: 5px;
+}
+
+#feedback {
+    min-height: 25px;
+}
+
+#restart {
+    margin: 15px;
+}
+
+@media(max-width:600px) {
+    h1 { font-size: 22px; }
+    .game { padding: 8px; }
+}
+</style>
 </head>
+
 <body>
 
 <header>
     <h1>🏰 THE LOST KINGDOM</h1>
-    <p>Discover the secrets hidden within the ancient castle</p>
+    <p>Five riddles. One legendary treasure.</p>
 </header>
 
-<main class="game-container">
+<div class="game">
 
-    <section class="game-screen">
-        <div class="top-info">
-            <span id="roomName">Castle Entrance</span>
-            <span id="clueCount">Clues: 0 / 4</span>
-        </div>
+    <div class="info">
+        <span id="location">Castle Entrance</span>
+        <span id="progress">Riddles Solved: 0 / 5</span>
+    </div>
 
-        <div class="castle-scene" id="castleScene">
-            <div class="torch torch-left">🔥</div>
-            <div class="torch torch-right">🔥</div>
+    <canvas id="gameCanvas" width="900" height="550"></canvas>
 
-            <div class="room-decoration" id="decoration">🏰</div>
+    <div class="message" id="message">
+        Welcome, explorer! Use the arrows to enter the castle.
+    </div>
 
-            <div class="explorer" id="explorer">🧙</div>
+    <h3>🧭 Explorer Navigation</h3>
 
-            <div class="scene-message" id="sceneMessage">
-                Welcome, brave explorer!
-            </div>
-        </div>
+    <div class="controls">
+        <button class="up" data-dir="up">⬆</button>
+        <button class="left" data-dir="left">⬅</button>
+        <button class="down" data-dir="down">⬇</button>
+        <button class="right" data-dir="right">➡</button>
+    </div>
 
-        <div class="navigation">
-            <button class="arrow up" onclick="move('forward')">⬆</button>
-            <button class="arrow left" onclick="move('left')">⬅</button>
-            <button class="arrow down" onclick="move('backward')">⬇</button>
-            <button class="arrow right" onclick="move('right')">➡</button>
-        </div>
+    <p>Use arrow buttons or keyboard arrow keys to move.</p>
 
-        <p class="navigation-text">
-            Use the arrows to explore the castle
+    <div class="panel">
+        <h2>🤖 AI Castle Guardian</h2>
+        <p id="guardian">
+            Brave explorer, five ancient mysteries guard the treasure.
+            Find the glowing checkpoints and solve their riddles!
         </p>
-    </section>
+        <button class="action" onclick="getHint()">Ask for a Hint</button>
+    </div>
 
-    <aside class="side-panel">
+    <div class="panel">
+        <h3>📜 Explorer's Journal</h3>
+        <p id="journal">Your adventure is about to begin.</p>
+    </div>
 
-        <h2>📜 Explorer's Journal</h2>
-        <p id="journal">
-            Your journey begins here. Explore the castle to discover its secrets.
-        </p>
+    <button class="action" id="restart" onclick="restartGame()">
+        Restart Adventure
+    </button>
 
-        <div class="ai-box">
-            <h2>✨ AI Castle Guardian</h2>
-            <p id="aiMessage">
-                Welcome, explorer! I shall guide you through this mysterious kingdom.
-            </p>
+</div>
 
-            <button onclick="getAIHint()" class="hint-button">
-                Ask AI for a Hint
-            </button>
-        </div>
-
-        <div class="inventory">
-            <h2>🎒 Inventory</h2>
-            <p id="inventory">No clues collected yet.</p>
-        </div>
-
-        <button class="action-button" onclick="searchRoom()">
-            🔍 Search This Room
-        </button>
-
-        <button class="action-button" onclick="solveRiddle()">
-            🧩 Solve Riddle
-        </button>
-
-        <button class="restart-button" onclick="restartGame()">
-            Restart Adventure
-        </button>
-
-    </aside>
-</main>
-
-<div id="riddleModal" class="modal">
+<div class="modal" id="riddleModal">
     <div class="modal-content">
-        <span class="close" onclick="closeModal()">×</span>
-        <h2>🧩 Ancient Castle Riddle</h2>
-        <p id="riddleQuestion"></p>
-        <input type="text" id="answer" placeholder="Enter your answer">
-        <button onclick="checkAnswer()">Submit Answer</button>
-        <p id="result"></p>
+        <h2>🧩 The Castle Guardian</h2>
+        <p id="stage"></p>
+        <h3 id="question"></h3>
+        <input id="answer" type="text"
+               placeholder="Enter your answer">
+        <button class="action" onclick="checkAnswer()">Submit Answer</button>
+        <p id="feedback"></p>
     </div>
 </div>
 
-<script src="script.js"></script>
+<div class="modal" id="winModal">
+    <div class="modal-content">
+        <h1>🏆 VICTORY!</h1>
+        <h2>You Found the Lost Treasure!</h2>
+        <p>You solved all five ancient riddles and discovered the legendary treasure of the kingdom.</p>
+        <h1>💎 👑 💰</h1>
+        <button class="action" onclick="restartGame()">Play Again</button>
+    </div>
+</div>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+const world = {
+    width: 1800,
+    height: 1100
+};
+
+let player = {
+    x: 100,
+    y: 500,
+    size: 32,
+    speed: 3,
+    direction: "right"
+};
+
+let camera = { x: 0, y: 0 };
+
+let held = {};
+let solved = 0;
+let activeRiddle = false;
+let gameOver = false;
+
+const riddles = [
+    {
+        question: "I follow you everywhere in the light, but disappear in darkness. What am I?",
+        answer: "shadow"
+    },
+    {
+        question: "I open doors but have no hands. What am I?",
+        answer: "key"
+    },
+    {
+        question: "I have a wick and give light, but slowly disappear as I burn. What am I?",
+        answer: "candle"
+    },
+    {
+        question: "I have hands but cannot clap. I tell you something every day. What am I?",
+        answer: "clock"
+    },
+    {
+        question: "I am hidden in a chest, precious and bright, and every explorer dreams of finding me. What am I?",
+        answer: "treasure"
+    }
+];
+
+const checkpoints = [
+    {x: 350, y: 280},
+    {x: 650, y: 780},
+    {x: 950, y: 280},
+    {x: 1250, y: 780},
+    {x: 1500, y: 280}
+];
+
+const obstacles = [
+    {x: 260, y: 100, w: 60, h: 150},
+    {x: 520, y: 400, w: 100, h: 90},
+    {x: 800, y: 100, w: 70, h: 160},
+    {x: 1080, y: 450, w: 100, h: 90},
+    {x: 1370, y: 100, w: 70, h: 160}
+];
+
+function drawCastle() {
+
+    ctx.fillStyle = "#493322";
+    ctx.fillRect(0, 0, world.width, world.height);
+
+    // Stone floor tiles
+    for(let x=0; x<world.width; x+=100) {
+        for(let y=0; y<world.height; y+=80) {
+            ctx.strokeStyle = "#745337";
+            ctx.lineWidth = 3;
+            ctx.strokeRect(x, y, 100, 80);
+        }
+    }
+
+    // Castle walls
+    ctx.fillStyle = "#21140e";
+    ctx.fillRect(0, 0, world.width, 45);
+    ctx.fillRect(0, 0, 45, world.height);
+    ctx.fillRect(0, world.height-45, world.width, 45);
+    ctx.fillRect(world.width-45, 0, 45, world.height);
+
+    // Decorative columns
+    obstacles.forEach(o => {
+        ctx.fillStyle = "#24150e";
+        ctx.fillRect(o.x, o.y, o.w, o.h);
+
+        ctx.fillStyle = "#9b7248";
+        ctx.fillRect(o.x-8, o.y, o.w+16, 15);
+        ctx.fillRect(o.x-8, o.y+o.h-15, o.w+16, 15);
+    });
+
+    // Torches
+    for(let i=0; i<world.width; i+=280) {
+        ctx.font = "30px Arial";
+        ctx.fillText("🔥", i+100, 85);
+        ctx.fillText("🔥", i+100, world.height-75);
+    }
+
+    // Checkpoints
+    checkpoints.forEach((point, index) => {
+        ctx.font = "36px Arial";
+
+        if(index < solved) {
+            ctx.fillText("✅", point.x-18, point.y+12);
+        } else {
+            ctx.fillText("✨", point.x-18, point.y+12);
+        }
+    });
+
+    // Treasure chest
+    ctx.font = "65px Arial";
+
+    if(solved === 5) {
+        ctx.fillText("💎", 1650, 920);
+    } else {
+        ctx.fillText("🔒", 1650, 920);
+    }
+}
+
+function drawExplorer() {
+    ctx.save();
+
+    ctx.translate(player.x, player.y);
+
+    ctx.font = "48px Arial";
+    ctx.textAlign = "center";
+
+    if(player.direction === "left") {
+        ctx.scale(-1,1);
+    }
+
+    ctx.fillText("🧝", 0, 15);
+
+    ctx.restore();
+}
+
+function draw() {
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    camera.x = Math.max(0, Math.min(
+        player.x - canvas.width/2,
+        world.width - canvas.width
+    ));
+
+    camera.y = Math.max(0, Math.min(
+        player.y - canvas.height/2,
+        world.height - canvas.height
+    ));
+
+    ctx.save();
+    ctx.translate(-camera.x,-camera.y);
+
+    drawCastle();
+    drawExplorer();
+
+    ctx.restore();
+
+    requestAnimationFrame(draw);
+}
+
+function collision(nx,ny) {
+
+    const r = 22;
+
+    if(nx < 65 || ny < 65 ||
+       nx > world.width-65 ||
+       ny > world.height-65) return true;
+
+    return obstacles.some(o =>
+        nx+r > o.x &&
+        nx-r < o.x+o.w &&
+        ny+r > o.y &&
+        ny-r < o.y+o.h
+    );
+}
+
+function move() {
+
+    if(activeRiddle || gameOver) return;
+
+    let dx=0, dy=0;
+
+    if(held.up) dy-=1;
+    if(held.down) dy+=1;
+    if(held.left) dx-=1;
+    if(held.right) dx+=1;
+
+    if(dx !== 0 && dy !== 0) {
+        dx *= 0.707;
+        dy *= 0.707;
+    }
+
+    if(dx !== 0 || dy !== 0) {
+        if(dx < 0) player.direction = "left";
+        if(dx > 0) player.direction = "right";
+
+        let nx = player.x + dx*player.speed;
+        let ny = player.y + dy*player.speed;
+
+        if(!collision(nx,player.y)) player.x=nx;
+        if(!collision(player.x,ny)) player.y=ny;
+    }
+
+    checkCheckpoint();
+    checkTreasure();
+
+    document.getElementById("location").textContent =
+        player.x < 400 ? "Castle Entrance" :
+        player.x < 850 ? "Ancient Corridor" :
+        player.x < 1300 ? "Secret Chambers" :
+        "Treasure Hall";
+}
+
+function checkCheckpoint() {
+
+    if(solved >= 5) return;
+
+    const point = checkpoints[solved];
+
+    const distance = Math.hypot(
+        player.x-point.x,
+        player.y-point.y
+    );
+
+    if(distance < 55) {
+        held = {};
+        activeRiddle = true;
+
+        document.getElementById("stage").textContent =
+            "Ancient Challenge " + (solved+1) + " of 5";
+
+        document.getElementById("question").textContent =
+            riddles[solved].question;
+
+        document.getElementById("answer").value="";
+        document.getElementById("feedback").textContent="";
+
+        document.getElementById("riddleModal").style.display="flex";
+
+        document.getElementById("guardian").textContent =
+            "You have reached an ancient checkpoint. Solve this riddle to continue!";
+    }
+}
+
+function checkAnswer() {
+
+    const answer = document.getElementById("answer")
+        .value.trim().toLowerCase();
+
+    if(answer === riddles[solved].answer) {
+
+        solved++;
+
+        document.getElementById("feedback").textContent =
+            "✨ Correct! The ancient seal is unlocked!";
+
+        document.getElementById("progress").textContent =
+            "Riddles Solved: " + solved + " / 5";
+
+        document.getElementById("journal").textContent =
+            "You successfully solved " + solved + " ancient riddles.";
+
+        document.getElementById("guardian").textContent =
+            solved === 5
+            ? "Magnificent! All five seals are broken. The treasure is now unlocked!"
+            : "Excellent! Continue exploring to discover your next challenge.";
+
+        setTimeout(() => {
+            document.getElementById("riddleModal").style.display="none";
+            activeRiddle=false;
+
+            if(solved===5) {
+                document.getElementById("message").textContent =
+                    "All five riddles solved! Find the glowing treasure chest!";
+            }
+        }, 1000);
+
+    } else {
+        document.getElementById("feedback").textContent =
+            "❌ Incorrect! Think carefully and try again.";
+    }
+}
+
+function checkTreasure() {
+
+    if(solved !== 5 || gameOver) return;
+
+    const distance = Math.hypot(
+        player.x-1650,
+        player.y-920
+    );
+
+    if(distance < 65) {
+        gameOver = true;
+        held = {};
+
+        document.getElementById("winModal").style.display="flex";
+    }
+}
+
+function getHint() {
+
+    let hints = [
+        "Look for something that follows you when there is light.",
+        "Think about something used to unlock a door.",
+        "It gives light and melts slowly.",
+        "Think about something with hands that tells time.",
+        "The final answer is something precious hidden in a chest."
+    ];
+
+    let hint = solved < 5
+        ? hints[solved]
+        : "The treasure chest is in the far corner of the castle!";
+
+    document.getElementById("guardian").textContent =
+        "🤖 Guardian: " + hint;
+}
+
+function restartGame() {
+
+    player.x=100;
+    player.y=500;
+    player.direction="right";
+
+    solved=0;
+    activeRiddle=false;
+    gameOver=false;
+    held={};
+
+    document.getElementById("progress").textContent =
+        "Riddles Solved: 0 / 5";
+
+    document.getElementById("message").textContent =
+        "Welcome, explorer! Begin your journey.";
+
+    document.getElementById("guardian").textContent =
+        "Brave explorer, five ancient mysteries guard the treasure.";
+
+    document.getElementById("journal").textContent =
+        "Your adventure is about to begin.";
+
+    document.getElementById("riddleModal").style.display="none";
+    document.getElementById("winModal").style.display="none";
+}
+
+// Hold navigation buttons to move
+document.querySelectorAll("[data-dir]").forEach(button => {
+
+    const direction = button.dataset.dir;
+
+    button.addEventListener("pointerdown", e => {
+        e.preventDefault();
+        held[direction]=true;
+    });
+
+    button.addEventListener("pointerup", () => {
+        held[direction]=false;
+    });
+
+    button.addEventListener("pointerleave", () => {
+        held[direction]=false;
+    });
+
+    button.addEventListener("pointercancel", () => {
+        held[direction]=false;
+    });
+});
+
+// Keyboard controls
+document.addEventListener("keydown", e => {
+
+    const keys = {
+        ArrowUp:"up",
+        ArrowDown:"down",
+        ArrowLeft:"left",
+        ArrowRight:"right"
+    };
+
+    if(keys[e.key]) {
+        e.preventDefault();
+        held[keys[e.key]]=true;
+    }
+
+    if(e.key === "Enter" && activeRiddle) {
+        checkAnswer();
+    }
+});
+
+document.addEventListener("keyup", e => {
+
+    const keys = {
+        ArrowUp:"up",
+        ArrowDown:"down",
+        ArrowLeft:"left",
+        ArrowRight:"right"
+    };
+
+    if(keys[e.key]) held[keys[e.key]]=false;
+});
+
+window.addEventListener("blur", () => {
+    held={};
+});
+
+function gameLoop() {
+    move();
+    requestAnimationFrame(gameLoop);
+}
+
+draw();
+gameLoop();
+</script>
+
 </body>
 </html>
