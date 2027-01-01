@@ -9,41 +9,44 @@
 </head>
 <body>
 
-    <header>
-        <h1>🏰 The Lost Treasure of Eldoria</h1>
-        <p>Explore the ancient castle, solve its mysteries, and discover the hidden treasure!</p>
-    </header>
+<header>
+    <h1>🏰 The Lost Treasure of Eldoria</h1>
+    <p>Explore the ancient castle, solve its mysteries, and discover the hidden treasure!</p>
+</header>
 
-    <main>
-        <section class="game-info">
-            <div>🧩 Riddles Solved: <span id="solvedCount">0</span>/5</div>
-            <div>🗝️ Treasure: <span id="treasureStatus">Locked</span></div>
-        </section>
+<main>
 
-        <section class="game-area">
-            <canvas id="gameCanvas" width="900" height="560"></canvas>
-        </section>
+    <section class="game-info">
+        <div>🧩 Riddles Solved: <span id="solvedCount">0</span>/5</div>
+        <div>🗝️ Treasure: <span id="treasureStatus">Locked</span></div>
+    </section>
 
-        <section class="instructions">
-            <h2>How to Play</h2>
-            <p>Use the arrow keys or the buttons below to explore the castle.</p>
-            <p>Find the glowing checkpoints and solve the riddles to unlock the treasure.</p>
-        </section>
+    <section class="game-area">
+        <canvas id="gameCanvas" width="900" height="560"></canvas>
+    </section>
 
-        <section class="controls">
-            <button id="upBtn" aria-label="Move up">⬆️</button>
-            <div class="horizontal-controls">
-                <button id="leftBtn" aria-label="Move left">⬅️</button>
-                <button id="downBtn" aria-label="Move down">⬇️</button>
-                <button id="rightBtn" aria-label="Move right">➡️</button>
-            </div>
-        </section>
+    <section class="instructions">
+        <h2>How to Play</h2>
+        <p>Use the arrow keys or buttons to explore the castle.</p>
+        <p>Find the glowing checkpoints and solve the riddles.</p>
+        <p>Use the Castle Guardian's hints if you need help!</p>
+    </section>
 
-        <button id="restartBtn" class="restart-button">🔄 Restart Game</button>
-    </main>
+    <section class="controls">
+        <button id="upBtn">⬆️</button>
+        <div class="horizontal-controls">
+            <button id="leftBtn">⬅️</button>
+            <button id="downBtn">⬇️</button>
+            <button id="rightBtn">➡️</button>
+        </div>
+    </section>
 
-    
-    
+    <button id="restartBtn" class="restart-button">
+        🔄 Restart Game
+    </button>
+
+</main>
+
 <!-- Riddle Popup -->
 <div id="riddleModal" class="modal">
     <div class="modal-content">
@@ -56,34 +59,46 @@
             type="text"
             id="answerInput"
             placeholder="Enter your answer..."
+            autocomplete="off"
         >
 
-        <button
-            type="button"
-            id="submitAnswer"
-            class="action-button">
+        <button id="submitAnswer" class="action-button">
             Submit Answer
         </button>
 
-        
+        <button
+            type="button"
+            id="hintButton"
+            class="hint-button"
+            onclick="showRiddleHint()">
+            💡 Get a Hint
+        </button>
+
+        <p id="hintText" class="hint-text"></p>
+
         <p id="feedback"></p>
 
     </div>
 </div>
 
+<!-- Victory Popup -->
+<div id="victoryModal" class="modal">
+    <div class="modal-content victory-content">
 
-    <!-- Victory Popup -->
-    <div id="victoryModal" class="modal">
-        <div class="modal-content victory-content">
-            <h2>🎉 Congratulations, Explorer!</h2>
-            <p>You solved all five riddles and discovered the Lost Treasure of Eldoria!</p>
-            <h1>💎👑💰</h1>
-            <button id="playAgainBtn" class="action-button">
-                Play Again
-            </button>
-        </div>
+        <h2>🎉 Congratulations, Explorer!</h2>
+
+        <p>You solved all five riddles and discovered the Lost Treasure of Eldoria!</p>
+
+        <h1>💎 👑 💰</h1>
+
+        <button id="playAgainBtn" class="action-button">
+            Play Again
+        </button>
+
     </div>
+</div>
 
-    <script src="script.js"></script>
+<script src="script.js"></script>
+
 </body>
 </html>
