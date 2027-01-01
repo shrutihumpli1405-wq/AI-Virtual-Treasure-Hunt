@@ -217,3 +217,17 @@ canvas {
         padding: 20px;
     }
 }
+.hint-text {
+    display: none;
+    color: #ffe09b;
+    background: #263b30;
+    border: 2px solid #8bb99c;
+    padding: 15px;
+    margin-top: 12px;
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+.hint-text.show {
+    display: block;
+}
