@@ -200,17 +200,29 @@ button {
 
 </div>
 
+
 <div class="modal" id="riddleModal">
     <div class="modal-content">
         <h2>🧩 The Castle Guardian</h2>
         <p id="stage"></p>
         <h3 id="question"></h3>
+
         <input id="answer" type="text"
                placeholder="Enter your answer">
-        <button class="action" onclick="checkAnswer()">Submit Answer</button>
+
+        <button class="action" onclick="checkAnswer()">
+            Submit Answer
+        </button>
+
+        <button class="action" onclick="showRiddleHint()">
+            💡 Get a Hint
+        </button>
+
+        <p id="hintText"></p>
         <p id="feedback"></p>
     </div>
 </div>
+
 
 <div class="modal" id="winModal">
     <div class="modal-content">
