@@ -1,18 +1,10 @@
 *{box-sizing:border-box}
-body{margin:0;background:#17222e;color:#f1e7cf;font:17px/1.45 Georgia,serif;text-align:center}
-#hud{margin:0;padding:8px;min-height:64px}
-#world{position:relative;display:inline-block;overflow:hidden;cursor:pointer}
-#world img{display:block;width:min(100vw,calc((100vh - 64px)*375/533));height:auto}
-.mist{position:absolute;inset:65% -50% 0;background:radial-gradient(closest-side,#fff9,#fff0);animation:drift 12s ease-in-out infinite alternate;pointer-events:none}
-@keyframes drift{from{transform:translateX(-20%)}to{transform:translateX(20%)}}
-#hero{position:absolute;width:9%;transform:translate(-50%,-95%);transition:left 1.2s linear,top 1.2s linear,width 1.2s;filter:drop-shadow(0 0 5px #ffd36b)}
-.walk .leg{animation:step .3s infinite alternate}
-.walk .leg+.leg{animation-delay:.3s}
-@keyframes step{from{transform:translateX(-2px)}to{transform:translateX(2px)}}
-#chest{position:absolute;left:37%;top:33%;font-size:3rem;transform:translate(-50%,-50%);display:none;filter:drop-shadow(0 0 14px gold)}
-#panel{display:none;position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:min(94vw,28rem);background:#1f2f40f2;border:3px double #d9ad52;padding:1rem;overflow-wrap:anywhere}
-input{width:100%;font:inherit;padding:.5rem;margin-bottom:.5rem}
-button{font:inherit;padding:.5rem .9rem;margin:2px;background:#d9ad52;border:0;border-radius:4px;color:#17222e;cursor:pointer}
-#hud{height:64px;overflow:auto}
-body::before{content:"";position:fixed;inset:-30px;z-index:-1;background:url(castle.jpg) center/cover;filter:blur(18px) brightness(.6)}
-@media(min-aspect-ratio:4/3){#panel{left:auto;right:16px;bottom:auto;top:50%;transform:translateY(-50%);width:min(28rem,30vw)}}
+body{margin:0;overflow:hidden;font:17px/1.5 Georgia,serif;color:#eee6d2;background:#10233a}
+canvas{display:block;touch-action:none}
+#hud{position:fixed;top:0;left:0;right:0;padding:10px;text-align:center;background:#10233acc}
+#panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,28rem);max-height:90vh;overflow:auto;background:#18324f;border:3px double #d9ad52;padding:1.2rem;display:none;overflow-wrap:anywhere}
+h2{margin:0 0 .5rem;color:#d9ad52}
+input{width:100%;font:inherit;padding:.5rem;margin-bottom:.6rem}
+button{font:inherit;padding:.5rem .9rem;margin:2px;background:#d9ad52;border:0;border-radius:4px;color:#10233a;cursor:pointer}
+#pad{position:fixed;bottom:14px;right:14px;text-align:center;user-select:none;touch-action:none}
+#pad button{width:52px;height:48px}
