@@ -1,459 +1,499 @@
 
+// =====================================
+// THE LOST TREASURE OF ELDORIA
+// Complete Treasure Hunt Game
+// =====================================
+
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
-const world = {
-    width: 1800,
-    height: 1100
+// Game elements
+const solvedCount = document.getElementById("solvedCount");
+const treasureStatus = document.getElementById("treasureStatus");
+
+const riddleModal = document.getElementById("riddleModal");
+const victoryModal = document.getElementById("victoryModal");
+
+const riddleQuestion = document.getElementById("riddleQuestion");
+const answerInput = document.getElementById("answerInput");
+const hintText = document.getElementById("hintText");
+const feedback = document.getElementById("feedback");
+
+// Explorer
+const player = {
+    x: 75,
+    y: 75,
+    size: 24,
+    speed: 4
 };
 
-let player = {
-    x: 100,
-    y: 500,
-    size: 32,
-    speed: 3,
-    direction: "right"
-};
-
-let camera = { x: 0, y: 0 };
-
-let held = {};
-let solved = 0;
-let activeRiddle = false;
-let gameOver = false;
-
-// FIVE RIDDLES
+// Riddles and hints
 const riddles = [
     {
-        question: "I follow you everywhere in the light, but disappear in darkness. What am I?",
-        answer: "shadow",
-        hint: "Look down when you stand in sunlight. Something follows your movements!"
+        question: "I follow you everywhere, but disappear in darkness. What am I?",
+        answers: ["shadow", "a shadow"],
+        hint: "Look down when sunlight shines. You can see something following you."
     },
     {
-        question: "I open doors but have no hands. What am I?",
-        answer: "key",
-        hint: "You need me to unlock a locked door. I am usually made of metal."
+        question: "I have a head and a tail, but no body. What am I?",
+        answers: ["coin", "a coin"],
+        hint: "You might find me in a king's treasure box."
     },
     {
-        question: "I have a wick and give light, but slowly disappear as I burn. What am I?",
-        answer: "candle",
-        hint: "I produce light using a flame, and I become shorter as time passes."
+        question: "I become shorter as I give light. What am I?",
+        answers: ["candle", "a candle"],
+        hint: "You may find me lighting the dark castle corridors."
     },
     {
-        question: "I have hands but cannot clap. I tell you something every day. What am I?",
-        answer: "clock",
-        hint: "I have two hands, but I cannot hold anything. I help you know the time."
+        question: "I have hands but cannot clap. What am I?",
+        answers: ["clock", "a clock"],
+        hint: "You can find me on the wall. I tell you the time."
     },
     {
-        question: "I am hidden in a chest, precious and bright, and every explorer dreams of finding me. What am I?",
-        answer: "treasure",
-        hint: "I am valuable, often kept inside a locked chest, and explorers search for me."
+        question: "I am hidden, valuable, and guarded by the castle. What am I?",
+        answers: ["treasure", "gold", "a treasure"],
+        hint: "The thing you have been searching for throughout the castle!"
     }
 ];
 
-// CHECKPOINT LOCATIONS
+// Checkpoint positions
 const checkpoints = [
-    {x: 350, y: 280},
-    {x: 650, y: 780},
-    {x: 950, y: 280},
-    {x: 1250, y: 780},
-    {x: 1500, y: 280}
+    { x: 210, y: 125 },
+    { x: 445, y: 125 },
+    { x: 700, y: 160 },
+    { x: 230, y: 405 },
+    { x: 650, y: 405 }
 ];
 
-// CASTLE OBSTACLES
-const obstacles = [
-    {x: 260, y: 100, w: 60, h: 150},
-    {x: 520, y: 400, w: 100, h: 90},
-    {x: 800, y: 100, w: 70, h: 160},
-    {x: 1080, y: 450, w: 100, h: 90},
-    {x: 1370, y: 100, w: 70, h: 160}
-];
+const treasure = {
+    x: 820,
+    y: 485
+};
 
-// DRAW CASTLE
+// Game state
+let solved = 0;
+let activeRiddle = null;
+let gameWon = false;
+
+const keys = {};
+
+// =====================================
+// DRAW THE CASTLE
+// =====================================
+
 function drawCastle() {
+    // Floor
+    ctx.fillStyle = "#493323";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    ctx.fillStyle = "#493322";
-    ctx.fillRect(0, 0, world.width, world.height);
-
-    for(let x = 0; x < world.width; x += 100) {
-        for(let y = 0; y < world.height; y += 80) {
-            ctx.strokeStyle = "#745337";
-            ctx.lineWidth = 3;
-            ctx.strokeRect(x, y, 100, 80);
+    // Floor tiles
+    for (let x = 0; x < canvas.width; x += 60) {
+        for (let y = 0; y < canvas.height; y += 60) {
+            ctx.strokeStyle = "#65452e";
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x, y, 60, 60);
         }
     }
 
-    ctx.fillStyle = "#21140e";
-    ctx.fillRect(0, 0, world.width, 45);
-    ctx.fillRect(0, 0, 45, world.height);
-    ctx.fillRect(0, world.height - 45, world.width, 45);
-    ctx.fillRect(world.width - 45, 0, 45, world.height);
+    // Castle walls
+    ctx.fillStyle = "#28180f";
+    ctx.fillRect(0, 0, 900, 20);
+    ctx.fillRect(0, 540, 900, 20);
+    ctx.fillRect(0, 0, 20, 560);
+    ctx.fillRect(880, 0, 20, 560);
 
-    obstacles.forEach(o => {
-        ctx.fillStyle = "#24150e";
-        ctx.fillRect(o.x, o.y, o.w, o.h);
+    // Interior room walls
+    ctx.fillStyle = "#725037";
 
-        ctx.fillStyle = "#9b7248";
-        ctx.fillRect(o.x - 8, o.y, o.w + 16, 15);
-        ctx.fillRect(o.x - 8, o.y + o.h - 15, o.w + 16, 15);
-    });
+    // Horizontal walls
+    ctx.fillRect(20, 270, 250, 15);
+    ctx.fillRect(350, 270, 220, 15);
+    ctx.fillRect(650, 270, 230, 15);
 
-    for(let i = 0; i < world.width; i += 280) {
-        ctx.font = "30px Arial";
-        ctx.fillText("🔥", i + 100, 85);
-        ctx.fillText("🔥", i + 100, world.height - 75);
-    }
+    // Vertical walls
+    ctx.fillRect(300, 20, 15, 250);
+    ctx.fillRect(600, 20, 15, 250);
 
+    // Lower room walls
+    ctx.fillRect(300, 285, 15, 255);
+    ctx.fillRect(600, 285, 15, 255);
+
+    // Door openings
+    ctx.clearRect(290, 115, 35, 65);
+    ctx.clearRect(590, 115, 35, 65);
+    ctx.clearRect(265, 260, 90, 35);
+    ctx.clearRect(565, 260, 90, 35);
+
+    // Room names
+    ctx.fillStyle = "#e9c58b";
+    ctx.font = "17px Georgia";
+    ctx.fillText("THE GREAT HALL", 75, 45);
+    ctx.fillText("THE KING'S ROOM", 350, 45);
+    ctx.fillText("THE ROYAL LIBRARY", 660, 45);
+    ctx.fillText("THE ANCIENT CHAMBER", 60, 325);
+    ctx.fillText("THE TREASURE HALL", 665, 325);
+
+    // Torches
+    drawTorch(45, 90);
+    drawTorch(855, 90);
+    drawTorch(45, 475);
+    drawTorch(855, 475);
+    drawTorch(450, 65);
+    drawTorch(450, 490);
+}
+
+function drawTorch(x, y) {
+    ctx.fillStyle = "#9b632d";
+    ctx.fillRect(x - 5, y, 10, 25);
+
+    ctx.beginPath();
+    ctx.arc(x, y - 3, 10, 0, Math.PI * 2);
+    ctx.fillStyle = "#ffb52e";
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(x, y - 4, 5, 0, Math.PI * 2);
+    ctx.fillStyle = "#fff1a3";
+    ctx.fill();
+}
+
+// =====================================
+// DRAW CHECKPOINTS
+// =====================================
+
+function drawCheckpoints() {
     checkpoints.forEach((point, index) => {
-        ctx.font = "36px Arial";
-
-        if(index < solved) {
-            ctx.fillText("✅", point.x - 18, point.y + 12);
+        if (index < solved) {
+            ctx.font = "30px Arial";
+            ctx.fillText("✅", point.x - 15, point.y + 10);
         } else {
-            ctx.fillText("✨", point.x - 18, point.y + 12);
+            // Glowing checkpoint
+            ctx.beginPath();
+            ctx.arc(point.x, point.y, 23, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(255, 195, 65, 0.2)";
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(point.x, point.y, 13, 0, Math.PI * 2);
+            ctx.fillStyle = "#e9ae43";
+            ctx.fill();
+
+            ctx.font = "20px Arial";
+            ctx.fillText("❓", point.x - 11, point.y + 7);
         }
     });
+}
 
-    ctx.font = "65px Arial";
+// =====================================
+// DRAW TREASURE CHEST
+// =====================================
 
-    if(solved === 5) {
-        ctx.fillText("💎", 1650, 920);
+function drawTreasure() {
+    ctx.font = "42px Arial";
+
+    if (solved === riddles.length) {
+        ctx.fillText("💎", treasure.x - 17, treasure.y - 28);
+        ctx.fillText("👑", treasure.x - 17, treasure.y - 5);
+        ctx.fillText("🧰", treasure.x - 18, treasure.y + 30);
     } else {
-        ctx.fillText("🔒", 1650, 920);
+        ctx.fillText("🔒", treasure.x - 18, treasure.y);
+        ctx.fillText("🧰", treasure.x - 18, treasure.y + 35);
     }
 }
 
+// =====================================
 // DRAW EXPLORER
-function drawExplorer() {
+// =====================================
 
-    ctx.save();
-    ctx.translate(player.x, player.y);
+function drawPlayer() {
+    // Shadow
+    ctx.beginPath();
+    ctx.ellipse(
+        player.x,
+        player.y + 13,
+        13,
+        6,
+        0,
+        0,
+        Math.PI * 2
+    );
+    ctx.fillStyle = "rgba(0,0,0,0.4)";
+    ctx.fill();
 
-    ctx.font = "48px Arial";
+    // Explorer
+    ctx.font = "34px Arial";
     ctx.textAlign = "center";
-
-    if(player.direction === "left") {
-        ctx.scale(-1, 1);
-    }
-
-    ctx.fillText("🧝", 0, 15);
-
-    ctx.restore();
+    ctx.fillText("🧝", player.x, player.y + 10);
+    ctx.textAlign = "left";
 }
 
-// CAMERA AND DISPLAY
-function draw() {
+// =====================================
+// GAME DISPLAY
+// =====================================
 
+function drawGame() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    camera.x = Math.max(0, Math.min(
-        player.x - canvas.width / 2,
-        world.width - canvas.width
-    ));
-
-    camera.y = Math.max(0, Math.min(
-        player.y - canvas.height / 2,
-        world.height - canvas.height
-    ));
-
-    ctx.save();
-    ctx.translate(-camera.x, -camera.y);
-
     drawCastle();
-    drawExplorer();
-
-    ctx.restore();
-
-    requestAnimationFrame(draw);
+    drawCheckpoints();
+    drawTreasure();
+    drawPlayer();
 }
 
-// CHECK WALL COLLISION
-function collision(nx, ny) {
-
-    const r = 22;
-
-    if(
-        nx < 65 || ny < 65 ||
-        nx > world.width - 65 ||
-        ny > world.height - 65
-    ) return true;
-
-    return obstacles.some(o =>
-        nx + r > o.x &&
-        nx - r < o.x + o.w &&
-        ny + r > o.y &&
-        ny - r < o.y + o.h
-    );
-}
-
+// =====================================
 // PLAYER MOVEMENT
-function move() {
+// =====================================
 
-    if(activeRiddle || gameOver) return;
-
-    let dx = 0;
-    let dy = 0;
-
-    if(held.up) dy -= 1;
-    if(held.down) dy += 1;
-    if(held.left) dx -= 1;
-    if(held.right) dx += 1;
-
-    if(dx !== 0 && dy !== 0) {
-        dx *= 0.707;
-        dy *= 0.707;
-    }
-
-    if(dx !== 0 || dy !== 0) {
-
-        if(dx < 0) player.direction = "left";
-        if(dx > 0) player.direction = "right";
-
-        let nx = player.x + dx * player.speed;
-        let ny = player.y + dy * player.speed;
-
-        if(!collision(nx, player.y)) player.x = nx;
-        if(!collision(player.x, ny)) player.y = ny;
-    }
-
-    checkCheckpoint();
-    checkTreasure();
-
-    document.getElementById("location").textContent =
-        player.x < 400 ? "Castle Entrance" :
-        player.x < 850 ? "Ancient Corridor" :
-        player.x < 1300 ? "Secret Chambers" :
-        "Treasure Hall";
-}
-
-// RIDDLE CHECKPOINT
-function checkCheckpoint() {
-
-    if(solved >= 5) return;
-
-    const point = checkpoints[solved];
-
-    const distance = Math.hypot(
-        player.x - point.x,
-        player.y - point.y
-    );
-
-    if(distance < 55) {
-
-        held = {};
-        activeRiddle = true;
-
-        document.getElementById("stage").textContent =
-            "Ancient Challenge " + (solved + 1) + " of 5";
-
-        document.getElementById("question").textContent =
-            riddles[solved].question;
-
-        document.getElementById("answer").value = "";
-
-        document.getElementById("feedback").textContent = "";
-
-        // CLEAR PREVIOUS RIDDLE HINT
-        document.getElementById("hintText").textContent = "";
-
-        document.getElementById("riddleModal").style.display = "flex";
-
-        document.getElementById("guardian").textContent =
-            "You have reached an ancient checkpoint. Solve this riddle to continue!";
-    }
-}
-
-// CHECK RIDDLE ANSWER
-function checkAnswer() {
-
-    if(!activeRiddle || solved >= 5) return;
-
-    const answer = document.getElementById("answer")
-        .value.trim().toLowerCase();
-
-    if(answer === riddles[solved].answer) {
-
-        solved++;
-
-        document.getElementById("feedback").textContent =
-            "✨ Correct! The ancient seal is unlocked!";
-
-        document.getElementById("progress").textContent =
-            "Riddles Solved: " + solved + " / 5";
-
-        document.getElementById("journal").textContent =
-            "You successfully solved " + solved + " ancient riddles.";
-
-        document.getElementById("guardian").textContent =
-            solved === 5
-            ? "Magnificent! All five seals are broken. The treasure is now unlocked!"
-            : "Excellent! Continue exploring to discover your next challenge.";
-
-        setTimeout(() => {
-
-            document.getElementById("riddleModal").style.display = "none";
-
-            activeRiddle = false;
-
-            if(solved === 5) {
-                document.getElementById("message").textContent =
-                    "All five riddles solved! Find the glowing treasure chest!";
-            }
-
-        }, 1000);
-
-    } else {
-
-        document.getElementById("feedback").textContent =
-            "❌ Incorrect! Think carefully and try again.";
-    }
-}
-
-// NEW HINT FEATURE
-function showRiddleHint() {
-
-    if(!activeRiddle || solved >= 5) return;
-
-    document.getElementById("hintText").textContent =
-        "💡 Castle Guardian's Hint: " + riddles[solved].hint;
-}
-
-// AI GUARDIAN GENERAL HINT
-function getHint() {
-
-    if(activeRiddle) {
-        showRiddleHint();
+function movePlayer() {
+    if (activeRiddle !== null || gameWon) {
         return;
     }
 
-    let hint;
+    let nextX = player.x;
+    let nextY = player.y;
 
-    if(solved === 0) {
-        hint = "Explore the castle and find the first glowing checkpoint.";
-    } else if(solved < 5) {
-        hint = "You have solved " + solved +
-            " riddles. Find the next glowing checkpoint!";
-    } else {
-        hint = "All five riddles are solved. Find the treasure chest!";
+    if (keys["ArrowUp"]) nextY -= player.speed;
+    if (keys["ArrowDown"]) nextY += player.speed;
+    if (keys["ArrowLeft"]) nextX -= player.speed;
+    if (keys["ArrowRight"]) nextX += player.speed;
+
+    // Keep explorer inside the castle
+    nextX = Math.max(35, Math.min(canvas.width - 35, nextX));
+    nextY = Math.max(45, Math.min(canvas.height - 35, nextY));
+
+    player.x = nextX;
+    player.y = nextY;
+
+    checkCheckpoint();
+    checkTreasure();
+}
+
+// Keyboard controls
+document.addEventListener("keydown", function(event) {
+    if (
+        ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)
+    ) {
+        event.preventDefault();
+        keys[event.key] = true;
     }
-
-    document.getElementById("guardian").textContent =
-        "🤖 Guardian: " + hint;
-}
-
-// TREASURE DETECTION
-function checkTreasure() {
-
-    if(solved !== 5 || gameOver) return;
-
-    const distance = Math.hypot(
-        player.x - 1650,
-        player.y - 920
-    );
-
-    if(distance < 65) {
-
-        gameOver = true;
-        held = {};
-
-        document.getElementById("winModal").style.display = "flex";
-    }
-}
-
-// RESTART GAME
-function restartGame() {
-
-    player.x = 100;
-    player.y = 500;
-    player.direction = "right";
-
-    solved = 0;
-    activeRiddle = false;
-    gameOver = false;
-    held = {};
-
-    document.getElementById("progress").textContent =
-        "Riddles Solved: 0 / 5";
-
-    document.getElementById("message").textContent =
-        "Welcome, explorer! Begin your journey.";
-
-    document.getElementById("guardian").textContent =
-        "Brave explorer, five ancient mysteries guard the treasure.";
-
-    document.getElementById("journal").textContent =
-        "Your adventure is about to begin.";
-
-    document.getElementById("riddleModal").style.display = "none";
-    document.getElementById("winModal").style.display = "none";
-}
-
-// NAVIGATION BUTTONS
-document.querySelectorAll("[data-dir]").forEach(button => {
-
-    const direction = button.dataset.dir;
-
-    button.addEventListener("pointerdown", e => {
-        e.preventDefault();
-        held[direction] = true;
-    });
-
-    button.addEventListener("pointerup", () => {
-        held[direction] = false;
-    });
-
-    button.addEventListener("pointerleave", () => {
-        held[direction] = false;
-    });
-
-    button.addEventListener("pointercancel", () => {
-        held[direction] = false;
-    });
 });
 
-// KEYBOARD NAVIGATION
-document.addEventListener("keydown", e => {
+document.addEventListener("keyup", function(event) {
+    keys[event.key] = false;
+});
 
-    const keys = {
-        ArrowUp: "up",
-        ArrowDown: "down",
-        ArrowLeft: "left",
-        ArrowRight: "right"
-    };
+// On-screen movement buttons
+function setupMovementButton(buttonId, direction) {
+    const button = document.getElementById(buttonId);
 
-    if(keys[e.key]) {
-        e.preventDefault();
-        held[keys[e.key]] = true;
+    button.addEventListener("pointerdown", function(event) {
+        event.preventDefault();
+        keys[direction] = true;
+    });
+
+    ["pointerup", "pointerleave", "pointercancel"].forEach(eventName => {
+        button.addEventListener(eventName, function() {
+            keys[direction] = false;
+        });
+    });
+}
+
+setupMovementButton("upBtn", "ArrowUp");
+setupMovementButton("downBtn", "ArrowDown");
+setupMovementButton("leftBtn", "ArrowLeft");
+setupMovementButton("rightBtn", "ArrowRight");
+
+// =====================================
+// CHECK RIDDLE CHECKPOINTS
+// =====================================
+
+function checkCheckpoint() {
+    if (activeRiddle !== null) return;
+
+    for (let i = 0; i < checkpoints.length; i++) {
+        if (i < solved) continue;
+
+        const point = checkpoints[i];
+
+        const distance = Math.hypot(
+            player.x - point.x,
+            player.y - point.y
+        );
+
+        if (distance < 32) {
+            openRiddle(i);
+            return;
+        }
+    }
+}
+
+// =====================================
+// OPEN RIDDLE
+// =====================================
+
+function openRiddle(index) {
+    activeRiddle = index;
+
+    riddleQuestion.textContent = riddles[index].question;
+
+    answerInput.value = "";
+    hintText.textContent = "";
+    hintText.style.display = "none";
+    feedback.textContent = "";
+
+    riddleModal.style.display = "flex";
+
+    setTimeout(() => answerInput.focus(), 100);
+}
+
+// =====================================
+// HINT FEATURE
+// =====================================
+
+function showRiddleHint() {
+    if (activeRiddle === null) {
+        hintText.textContent = "Find a glowing checkpoint first!";
+        hintText.style.display = "block";
+        return;
     }
 
-    if(e.key === "Enter" && activeRiddle) {
+    const currentRiddle = riddles[activeRiddle];
+
+    hintText.textContent =
+        "💡 Castle Guardian's Hint: " + currentRiddle.hint;
+
+    hintText.style.display = "block";
+}
+
+// Attach hint button click event
+document.getElementById("hintButton").addEventListener("click", showRiddleHint);
+
+// =====================================
+// CHECK ANSWER
+// =====================================
+
+function checkAnswer() {
+    if (activeRiddle === null) return;
+
+    const userAnswer = answerInput.value
+        .trim()
+        .toLowerCase()
+        .replace(/[.!?]/g, "");
+
+    if (userAnswer === "") {
+        feedback.textContent = "Please enter an answer!";
+        feedback.style.color = "#ffcc70";
+        return;
+    }
+
+    const correctAnswers = riddles[activeRiddle].answers;
+
+    if (correctAnswers.includes(userAnswer)) {
+        feedback.textContent = "✨ Correct! You solved the riddle!";
+        feedback.style.color = "#9cff9c";
+
+        const solvedIndex = activeRiddle;
+
+        // Close popup after a short delay
+        setTimeout(function() {
+            if (activeRiddle !== solvedIndex) return;
+
+            solved++;
+            solvedCount.textContent = solved;
+
+            activeRiddle = null;
+            riddleModal.style.display = "none";
+
+            if (solved === riddles.length) {
+                treasureStatus.textContent = "Unlocked!";
+            }
+        }, 1000);
+
+    } else {
+        feedback.textContent = "❌ Incorrect! Try again, brave explorer.";
+        feedback.style.color = "#ff9999";
+    }
+}
+
+document.getElementById("submitAnswer").addEventListener(
+    "click",
+    checkAnswer
+);
+
+// Press Enter to submit an answer
+answerInput.addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
         checkAnswer();
     }
 });
 
-document.addEventListener("keyup", e => {
+// =====================================
+// TREASURE CHECK
+// =====================================
 
-    const keys = {
-        ArrowUp: "up",
-        ArrowDown: "down",
-        ArrowLeft: "left",
-        ArrowRight: "right"
-    };
+function checkTreasure() {
+    const distance = Math.hypot(
+        player.x - treasure.x,
+        player.y - treasure.y
+    );
 
-    if(keys[e.key]) {
-        held[keys[e.key]] = false;
+    if (distance < 45 && solved === riddles.length && !gameWon) {
+        gameWon = true;
+        victoryModal.style.display = "flex";
     }
-});
+}
 
-window.addEventListener("blur", () => {
-    held = {};
-});
+// =====================================
+// RESTART GAME
+// =====================================
 
-// GAME LOOP
+function restartGame() {
+    player.x = 75;
+    player.y = 75;
+
+    solved = 0;
+    activeRiddle = null;
+    gameWon = false;
+
+    solvedCount.textContent = "0";
+    treasureStatus.textContent = "Locked";
+
+    riddleModal.style.display = "none";
+    victoryModal.style.display = "none";
+
+    answerInput.value = "";
+    hintText.textContent = "";
+    hintText.style.display = "none";
+    feedback.textContent = "";
+
+    Object.keys(keys).forEach(key => {
+        keys[key] = false;
+    });
+
+    drawGame();
+}
+
+document.getElementById("restartBtn").addEventListener(
+    "click",
+    restartGame
+);
+
+document.getElementById("playAgainBtn").addEventListener(
+    "click",
+    restartGame
+);
+
+// =====================================
+// MAIN GAME LOOP
+// =====================================
+
 function gameLoop() {
-    move();
+    movePlayer();
+    drawGame();
+
     requestAnimationFrame(gameLoop);
 }
 
-draw();
+// Start game
+drawGame();
 gameLoop();
