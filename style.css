@@ -2,7 +2,7 @@
 body{margin:0;background:#17222e;color:#f1e7cf;font:17px/1.45 Georgia,serif;text-align:center}
 #hud{margin:0;padding:8px;min-height:64px}
 #world{position:relative;display:inline-block;overflow:hidden;cursor:pointer}
-#world img{display:block;width:min(100vw,calc((100vh - 70px)*375/533))}
+#world img{display:block;width:min(100vw,900px);height:auto}
 .mist{position:absolute;inset:65% -50% 0;background:radial-gradient(closest-side,#fff9,#fff0);animation:drift 12s ease-in-out infinite alternate;pointer-events:none}
 @keyframes drift{from{transform:translateX(-20%)}to{transform:translateX(20%)}}
 #hero{position:absolute;width:9%;transform:translate(-50%,-95%);transition:left 1.2s linear,top 1.2s linear,width 1.2s;filter:drop-shadow(0 0 5px #ffd36b)}
